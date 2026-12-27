@@ -12,15 +12,13 @@
   #page{position:relative;width:660px;transform-origin:top left}
   #blocks{position:relative}
   .blk{position:absolute}
-  h1{font-size:clamp(30px,7vw,40px);font-weight:800;text-align:center;color:#14161c}
-  .notice{margin:18px auto 4px;max-width:560px;text-align:center;color:#7a5200;background:rgba(255,197,66,.22);
-    border-radius:20px;padding:13px 18px;line-height:1.8;white-space:pre-wrap;font-size:14px;backdrop-filter:blur(14px)}
-  .heading{font-size:20px;font-weight:750;margin:30px 4px 12px}
-  .text{line-height:1.95;color:#454b5c;white-space:pre-wrap;margin:14px 4px;font-size:15px}
-  .card{background:rgba(255,255,255,.78);border-radius:28px;padding:24px;margin-top:18px;
-    box-shadow:0 14px 36px rgba(60,70,110,.13);backdrop-filter:blur(18px) saturate(1.5)}
-  .card h2{font-size:20px;font-weight:750}
-  .card .desc{white-space:pre-wrap;line-height:1.85;color:#5b6172;margin-top:9px;font-size:14px}
+  h1{font-size:34px;font-weight:800;text-align:left;color:#14161c;padding:6px 4px 2px;letter-spacing:.01em}
+  .notice{margin:14px 0 4px;text-align:left;color:#7a5200;background:rgba(255,197,66,.18);border-radius:20px;padding:14px 18px;line-height:1.75;white-space:pre-wrap;font-size:14px}
+  .heading{font-size:13px;font-weight:650;color:#8a8f9e;margin:26px 6px 10px;letter-spacing:.04em}
+  .text{line-height:1.85;color:#4a5064;white-space:pre-wrap;margin:10px 6px;font-size:15px}
+  .card{background:#ffffff;border-radius:26px;padding:22px;margin-top:14px;box-shadow:0 2px 14px rgba(30,35,60,.05)}
+  .card h2{font-size:19px;font-weight:750;color:#14161c}
+  .card .desc{white-space:pre-wrap;line-height:1.8;color:#8a8f9e;margin-top:7px;font-size:14px}
   .btns{position:relative;margin-top:18px}
   .btns a{position:absolute;text-align:center;white-space:nowrap;overflow:hidden;display:flex;align-items:center;justify-content:center}
   .btns.center{justify-content:center}
@@ -63,7 +61,7 @@
 <nav id="bottomnav" style="display:none"></nav>
 <script>
 const PRESETS = {
-  aurora: 'radial-gradient(700px 420px at 90% -6%,rgba(125,211,252,.65),transparent 60%),radial-gradient(640px 420px at -10% 6%,rgba(196,181,253,.55),transparent 55%),linear-gradient(180deg,#eef3fb,#f6f8fc 45%,#eef1f7)',
+  aurora: 'linear-gradient(180deg,#f4f4f7,#f0f0f4)',
   sunset: 'radial-gradient(700px 440px at 85% -8%,rgba(251,146,60,.55),transparent 60%),radial-gradient(640px 420px at -10% 10%,rgba(244,114,182,.45),transparent 55%),linear-gradient(180deg,#fdf1e7,#fdf6f0 50%,#f7ecec)',
   ocean: 'radial-gradient(720px 440px at 90% -8%,rgba(45,212,191,.5),transparent 60%),radial-gradient(640px 420px at -10% 8%,rgba(56,189,248,.5),transparent 55%),linear-gradient(180deg,#e8f6f5,#f2f9f8 50%,#e9f2f4)',
   graphite: 'radial-gradient(700px 420px at 85% -8%,rgba(148,163,184,.45),transparent 60%),linear-gradient(180deg,#eceef2,#f4f5f7 50%,#e8eaef)',
