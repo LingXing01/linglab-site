@@ -194,6 +194,16 @@ function applyNavStyle(nav, n){
   nav.style.height = vertical ? ('min(' + len + '%, calc(100% - 28px))') : 'auto';
   nav.style.justifyContent = 'space-around';
   const pos = n.position || 'bottom';
+  if (pos === 'custom' && n.posXY) {
+    nav.style.left = n.posXY.x + '%'; nav.style.top = n.posXY.y + 'px';
+    nav.style.bottom = nav.style.right = 'auto'; nav.style.transform = 'translateX(-50%)';
+    nav.querySelectorAll('a').forEach(a => {
+      a.style.minWidth = vertical ? '56px' : '0'; a.style.flex = vertical ? 'none' : '1';
+      const ic = a.querySelector('.ic'), tx = a.children[1];
+      if (tx) tx.style.display = n.showLabel === false ? 'none' : '';
+    });
+    return;
+  }
   nav.style.top = nav.style.bottom = nav.style.left = nav.style.right = 'auto';
   nav.style.transform = 'none';
   if (pos === 'bottom') { nav.style.bottom = '16px'; nav.style.left = '50%'; nav.style.transform = 'translateX(-50%)'; }

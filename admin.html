@@ -115,6 +115,12 @@
   #bottomnav a .ic{display:flex;align-items:center;justify-content:center;margin:0 auto}
   #bottomnav a .ic svg{display:block}
   #bottomnav{z-index:5}
+  #navgrip{position:absolute;z-index:6;display:none;background:var(--primary);color:#fff;font-size:12px;font-weight:700;
+    border-radius:999px;padding:5px 14px;cursor:grab;touch-action:none;user-select:none;box-shadow:0 6px 16px rgba(52,130,255,.4)}
+  #bottomnav{background:rgba(255,255,255,.55) !important;backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);
+    border:1px solid rgba(255,255,255,.7);box-shadow:0 16px 40px rgba(40,50,90,.20),inset 0 1.5px 0 rgba(255,255,255,.95)}
+  #bottomnav a.active{color:#1f6bff !important;background:rgba(255,255,255,.75);border-radius:999px;
+    box-shadow:inset 0 1.5px 0 rgba(255,255,255,1),0 8px 20px rgba(52,130,255,.20)}
 </style>
 </head>
 <body data-glass-source="#bg">
@@ -138,6 +144,7 @@
       <h1 id="title" contenteditable="true" spellcheck="false">凌星工具菜单</h1>
       <div id="blocks"></div>
     </div>
+    <div id="navgrip" title="拖动导航栏">⠿ 拖动导航栏</div>
     <nav id="bottomnav" style="display:none"></nav>
   </div>
 </div>
@@ -416,6 +423,16 @@ function applyNavStyle(nav, n){
   nav.style.height = vertical ? ('min(' + len + '%, calc(100% - 28px))') : 'auto';
   nav.style.justifyContent = 'space-around';
   const pos = n.position || 'bottom';
+  if (pos === 'custom' && n.posXY) {
+    nav.style.left = n.posXY.x + '%'; nav.style.top = n.posXY.y + 'px';
+    nav.style.bottom = nav.style.right = 'auto'; nav.style.transform = 'translateX(-50%)';
+    nav.querySelectorAll('a').forEach(a => {
+      a.style.minWidth = vertical ? '56px' : '0'; a.style.flex = vertical ? 'none' : '1';
+      const ic = a.querySelector('.ic'), tx = a.children[1];
+      if (tx) tx.style.display = n.showLabel === false ? 'none' : '';
+    });
+    return;
+  }
   nav.style.top = nav.style.bottom = nav.style.left = nav.style.right = 'auto';
   nav.style.transform = 'none';
   if (pos === 'bottom') { nav.style.bottom = '16px'; nav.style.left = '50%'; nav.style.transform = 'translateX(-50%)'; }
@@ -434,7 +451,7 @@ function applyNavStyle(nav, n){
 function renderNav(){
   const nav = $('bottomnav');
   const n = data.nav;
-  if (!n || !n.enabled || !(n.items || []).length) { nav.style.display = 'none'; return; }
+  if (!n || !n.enabled || !(n.items || []).length) { nav.style.display = 'none'; $('navgrip').style.display = 'none'; return; }
   nav.style.display = 'flex';
   nav.innerHTML = '';
   n.items.forEach((it, idx) => {
@@ -449,7 +466,30 @@ function renderNav(){
   });
   applyNavStyle(nav, n);
   nav.setAttribute('data-glass', 'tabs');
-  if (window.LiquidGlass) LiquidGlass.auto();
+  const grip = $('navgrip');
+  grip.style.display = 'block';
+  requestAnimationFrame(() => {
+    grip.style.left = (nav.offsetLeft + nav.offsetWidth/2) + 'px';
+    grip.style.top = Math.max(4, nav.offsetTop - 34) + 'px';
+    grip.style.transform = 'translateX(-50%)';
+  });
+  grip.onpointerdown = ev => {
+    ev.preventDefault();
+    const scale = $('canvas').clientWidth / 660;
+    const sx = ev.clientX, sy = ev.clientY;
+    const startLeft = nav.offsetLeft + nav.offsetWidth/2, startTop = nav.offsetTop;
+    function move(e){
+      const dx = (e.clientX - sx) / scale, dy = (e.clientY - sy) / scale;
+      n.position = 'custom';
+      n.posXY = { x: Math.min(92, Math.max(8, (startLeft + dx) / 660 * 100)), y: Math.max(36, startTop + dy) };
+      applyNavStyle(nav, n);
+      grip.style.left = (nav.offsetLeft + nav.offsetWidth/2) + 'px';
+      grip.style.top = Math.max(4, nav.offsetTop - 34) + 'px';
+    }
+    function up(){ document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); renderNav(); }
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', up);
+  };
   requestAnimationFrame(() => applyNavStyle(nav, n));
   nav.querySelectorAll('a').forEach((a, idx) => a.addEventListener('click', e => { e.preventDefault(); n.active = idx; }));
 }
@@ -734,6 +774,7 @@ $('tb-nav').onclick = () => {
           <option value="top" ${n.position==='top'?'selected':''}>顶部</option>
           <option value="left" ${n.position==='left'?'selected':''}>左侧</option>
           <option value="right" ${n.position==='right'?'selected':''}>右侧</option>
+          <option value="custom" ${n.position==='custom'?'selected':''}>自由拖动（拖画布里的手柄）</option>
         </select>
       </div>
       <div class="btnsize">
