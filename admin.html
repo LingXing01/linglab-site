@@ -40,7 +40,10 @@
   .card h2{font-size:20px;font-weight:750}
   .card .desc{white-space:pre-wrap;line-height:1.85;color:#5b6172;margin-top:9px;font-size:14px}
   .btns{position:relative;margin-top:18px}
-  .btns span{position:absolute;cursor:grab;touch-action:none;user-select:none;text-align:center;white-space:nowrap;overflow:hidden}
+  .btns span{position:absolute;cursor:grab;touch-action:none;user-select:none;text-align:center;white-space:nowrap;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .btns span.bsel{outline:2.5px solid var(--primary);outline-offset:2px;overflow:visible}
+  .btns span .bres{position:absolute;right:-11px;bottom:-11px;width:26px;height:26px;border-radius:50%;background:var(--primary);color:#fff;display:none;align-items:center;justify-content:center;font-size:13px;cursor:nwse-resize;z-index:9;box-shadow:0 6px 16px rgba(52,130,255,.4)}
+  .btns span.bsel .bres{display:flex}
   .btns.center{justify-content:center}
   .btns span{padding:13px 22px;border-radius:999px;color:#fff;font-weight:650;font-size:14px;
     background:var(--primary);box-shadow:0 10px 24px rgba(52,130,255,.32)}
@@ -88,6 +91,9 @@
   .widechk{display:flex;align-items:center;gap:5px;margin:0;font-size:13px;color:#2b2f3a}
   .widechk input{width:auto}
   .l-del{padding:9px 14px;font-size:13px}
+  .btnsize{display:grid;grid-template-columns:36px 1fr 36px 1fr;align-items:center;gap:8px;margin-top:12px}
+  .btnsize label{margin:0}
+  .btnsize input[type=range]{padding:0;accent-color:var(--primary)}
 </style>
 </head>
 <body>
@@ -130,6 +136,7 @@ const PRESETS = {
 const NAMES = {notice:'公告',heading:'小标题',text:'文本',card:'卡片',buttons:'按钮组',image:'图片',divider:'分割线'};
 let data = { title:'凌星工具菜单', background:{preset:'aurora',image:''}, blocks:[] };
 let selected = -1;
+let selectedBtn = null; // {block, index}
 let loggedIn = false;
 
 function status(t){ $('status').textContent = t || ''; }
@@ -187,6 +194,32 @@ function startBtnDrag(ev, block, bi, el, container){
   function up(){
     document.removeEventListener('pointermove', move);
     document.removeEventListener('pointerup', up);
+    const wasSel = selectedBtn && selectedBtn.block === block && selectedBtn.index === bi;
+    selectedBtn = { block, index: bi };
+    render();
+    if (!moved && wasSel) openEditor(data.blocks.indexOf(block));
+  }
+  document.addEventListener('pointermove', move);
+  document.addEventListener('pointerup', up);
+}
+function startBtnResize(ev, block, bi, el, container){
+  ev.preventDefault(); ev.stopPropagation();
+  const scale = $('canvas').clientWidth / 660;
+  const btn = block.buttons[bi];
+  const sx = ev.clientX, sy = ev.clientY, ow = btn.pos.w, oh = btn.pos.h || btnH(btn);
+  const cw = container.clientWidth;
+  function move(e){
+    const dx = (e.clientX - sx) / scale, dy = (e.clientY - sy) / scale;
+    btn.pos.w = Math.min(100 - btn.pos.x, Math.max(16, ow + dx / cw * 100));
+    btn.pos.h = Math.min(140, Math.max(32, oh + dy));
+    el.style.width = btn.pos.w + '%';
+    el.style.height = btn.pos.h + 'px';
+    container.style.height = Math.max(container.offsetHeight, btn.pos.y + btn.pos.h + 6) + 'px';
+    fitCanvas();
+  }
+  function up(){
+    document.removeEventListener('pointermove', move);
+    document.removeEventListener('pointerup', up);
     render();
   }
   document.addEventListener('pointermove', move);
@@ -207,10 +240,15 @@ function blockInner(b){
     (b.buttons||[]).forEach((x, bi) => {
       const sp=mk('span',null,x.label||'按钮'); styleBtn(sp,x);
       sp.style.left = x.pos.x + '%'; sp.style.top = x.pos.y + 'px'; sp.style.width = x.pos.w + '%';
-      sp.style.flex = ''; 
+      sp.style.height = (x.pos.h || btnH(x)) + 'px';
+      sp.style.flex = '';
+      if (selectedBtn && selectedBtn.block === b && selectedBtn.index === bi) sp.classList.add('bsel');
+      const bres = mk('i','bres','⤡');
+      sp.appendChild(bres);
       sp.addEventListener('pointerdown', ev => startBtnDrag(ev, b, bi, sp, btns));
+      bres.addEventListener('pointerdown', ev => startBtnResize(ev, b, bi, sp, btns));
       btns.appendChild(sp);
-      maxB = Math.max(maxB, x.pos.y + btnH(x) + 6);
+      maxB = Math.max(maxB, x.pos.y + (x.pos.h || btnH(x)) + 6);
     });
     btns.style.height = maxB + 'px';
     if (b.type==='buttons') frag.appendChild(btns);
@@ -390,6 +428,10 @@ function linkRows(buttons){
         <label class="widechk"><input type="checkbox" class="l-wide" ${b.wide?'checked':''}>整行</label>
         <button class="pill danger l-del" type="button">删</button>
       </div>
+      <div class="btnsize">
+        <label>宽度</label><input type="range" class="l-w" min="16" max="100" value="${(b.pos&&b.pos.w)||47}">
+        <label>高度</label><input type="range" class="l-h" min="32" max="140" value="${(b.pos&&b.pos.h)||48}">
+      </div>
     </div>`).join('');
 }
 
@@ -432,7 +474,8 @@ function openEditor(i){
       shape: r.querySelector('.l-shape').value,
       size: r.querySelector('.l-size').value,
       wide: r.querySelector('.l-wide').checked,
-      pos: (b.buttons && b.buttons[[...rows].indexOf(r)] || {}).pos
+      pos: Object.assign({}, (b.buttons && b.buttons[[...rows].indexOf(r)] || {}).pos, {
+        w: +r.querySelector('.l-w').value, h: +r.querySelector('.l-h').value })
     }));
     render();
   };
