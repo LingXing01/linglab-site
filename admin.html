@@ -6,22 +6,37 @@
 <title>管理员端 · LingLab</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
-  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#0b0f1d;color:#e8ecf6;padding:24px 16px 90px}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#eef2ff;padding:28px 16px 110px;
+    background:radial-gradient(900px 520px at 85% -10%,rgba(56,189,248,.32),transparent 60%),
+               radial-gradient(800px 520px at 0% 0%,rgba(167,139,250,.28),transparent 55%),
+               linear-gradient(180deg,#111831,#0a0f22 55%,#070b18);min-height:100vh}
   main{max-width:680px;margin:0 auto}
-  h1{font-size:24px;margin-bottom:6px}
-  .hint{color:#93a3c7;font-size:13px;line-height:1.8;margin-bottom:16px}
-  label{display:block;font-size:13px;color:#93a3c7;margin:12px 0 6px}
-  input,textarea,select{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#e8ecf6;font-size:15px}
-  textarea{min-height:80px;resize:vertical}
-  .block{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px 16px;margin-top:16px}
+  h1{font-size:27px;font-weight:800;background:linear-gradient(90deg,#7dd3fc,#a5b4fc,#f0abfc);
+     -webkit-background-clip:text;background-clip:text;color:transparent}
+  .hint{color:#9fb0d8;font-size:13px;line-height:1.85;margin:8px 0 18px}
+  label{display:block;font-size:13px;color:#9fb0d8;margin:14px 0 7px;font-weight:600}
+  input,textarea,select{width:100%;padding:13px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);
+    background:rgba(10,15,34,.55);color:#eef2ff;font-size:15px;outline:none;transition:border-color .15s ease,box-shadow .15s ease}
+  input:focus,textarea:focus,select:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.22)}
+  textarea{min-height:84px;resize:vertical;line-height:1.7}
+  .block{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.035));
+    border:1px solid rgba(255,255,255,.12);border-left:3px solid #38bdf8;border-radius:18px;
+    padding:16px;margin-top:18px;box-shadow:0 14px 34px rgba(0,0,0,.32)}
   .block-head{display:flex;gap:8px;align-items:center}
-  .block-head select{flex:1}
-  .icon{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.08);color:#e8ecf6;border:0;font-size:16px;cursor:pointer;flex:none}
+  .block-head select{flex:1;font-weight:650}
+  .icon{width:44px;height:44px;border-radius:13px;background:rgba(255,255,255,.08);color:#eef2ff;border:1px solid rgba(255,255,255,.10);
+    font-size:16px;cursor:pointer;flex:none}
+  .icon:active{transform:scale(.95)}
   .linkrow{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:10px}
   button{border:0;border-radius:999px;padding:12px 20px;font-weight:700;font-size:15px;cursor:pointer}
-  .primary{background:linear-gradient(90deg,#38bdf8,#818cf8);color:#fff;width:100%;margin-top:24px;padding:15px}
-  .ghost{background:rgba(255,255,255,.08);color:#e8ecf6;margin-top:16px}
-  #status{margin-top:16px;line-height:1.8;color:#fbbf24;white-space:pre-wrap}
+  .primary{background:linear-gradient(90deg,#0ea5e9,#6366f1);color:#fff;width:100%;margin-top:22px;padding:16px;
+    box-shadow:0 12px 28px rgba(56,189,248,.38);font-size:16px}
+  .primary:active{transform:scale(.985)}
+  .ghost{background:rgba(255,255,255,.08);color:#eef2ff;margin-top:16px;border:1px solid rgba(255,255,255,.10)}
+  #authbox{display:flex;gap:10px;flex-wrap:wrap}
+  #authbox .primary{margin-top:0;flex:1}
+  #authbox .ghost{margin-top:0}
+  #status{margin-top:18px;line-height:1.85;color:#fde68a;white-space:pre-wrap;font-size:14px;text-align:center}
 </style>
 </head>
 <body>

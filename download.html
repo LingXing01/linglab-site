@@ -6,21 +6,31 @@
 <title>LingLab</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
-  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(1000px 700px at 70% -10%,#2b3a67,#0b0f1d 60%);color:#e8ecf6;min-height:100vh;padding:32px 16px}
-  main{max-width:640px;margin:0 auto}
-  h1{font-size:30px;text-align:center;margin-bottom:8px}
-  .notice{color:#fbbf24;text-align:center;line-height:1.8;margin:12px 0;white-space:pre-wrap}
-  .heading{font-size:20px;margin:26px 0 10px}
-  .text{line-height:1.9;color:#c3cdea;white-space:pre-wrap;margin:12px 0}
-  .card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:20px;margin-top:16px}
-  .card h2{font-size:19px}
-  .card .desc{white-space:pre-wrap;line-height:1.8;color:#aebadd;margin-top:8px;font-size:14px}
-  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#eef2ff;min-height:100vh;padding:44px 18px 36px;
+    background:radial-gradient(900px 520px at 85% -10%,rgba(56,189,248,.35),transparent 60%),
+               radial-gradient(800px 520px at 0% 0%,rgba(167,139,250,.30),transparent 55%),
+               linear-gradient(180deg,#111831,#0a0f22 55%,#070b18)}
+  main{max-width:660px;margin:0 auto}
+  h1{font-size:clamp(30px,7vw,42px);font-weight:800;text-align:center;letter-spacing:.02em;
+     background:linear-gradient(90deg,#7dd3fc,#a5b4fc,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .notice{margin:18px auto 4px;max-width:560px;text-align:center;color:#fde68a;background:rgba(251,191,36,.10);
+    border:1px solid rgba(251,191,36,.28);border-radius:14px;padding:12px 16px;line-height:1.8;white-space:pre-wrap;font-size:14px}
+  .heading{font-size:20px;font-weight:700;margin:30px 2px 12px}
+  .text{line-height:1.95;color:#c7d2f2;white-space:pre-wrap;margin:14px 2px;font-size:15px}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));
+    border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:22px;margin-top:18px;
+    box-shadow:0 18px 40px rgba(0,0,0,.35);backdrop-filter:blur(8px)}
+  .card h2{font-size:20px;font-weight:750}
+  .card .desc{white-space:pre-wrap;line-height:1.85;color:#aebadd;margin-top:9px;font-size:14px}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
   .btns.center{justify-content:center}
-  .btns a{padding:11px 18px;border-radius:999px;background:linear-gradient(90deg,#38bdf8,#818cf8);color:#fff;text-decoration:none;font-weight:600;font-size:14px}
-  img.block{width:100%;border-radius:16px;margin-top:16px;display:block}
-  hr{border:0;border-top:1px solid rgba(255,255,255,.12);margin:26px 0}
-  footer{margin-top:40px;text-align:center;color:#66779e;font-size:13px}
+  .btns a{padding:12px 20px;border-radius:999px;color:#fff;text-decoration:none;font-weight:650;font-size:14px;
+    background:linear-gradient(90deg,#0ea5e9,#6366f1);box-shadow:0 8px 22px rgba(56,189,248,.35);
+    transition:transform .15s ease,box-shadow .15s ease}
+  .btns a:active{transform:scale(.97)}
+  img.block{width:100%;border-radius:20px;margin-top:18px;display:block;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+  hr{border:0;border-top:1px solid rgba(255,255,255,.12);margin:30px 0}
+  footer{margin-top:44px;text-align:center;color:#7c8db5;font-size:13px;letter-spacing:.06em}
 </style>
 </head>
 <body>
