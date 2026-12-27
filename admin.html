@@ -20,10 +20,13 @@
   #stage{max-width:660px;margin:14px auto 120px;padding:0 14px}
   #canvas{position:relative;border-radius:34px;overflow:hidden;box-shadow:0 24px 60px rgba(60,70,110,.22);background:#f2f3f7}
   #bg{position:absolute;inset:0;background-size:cover;background-position:center}
-  #page{position:relative;padding:40px 18px 34px}
+  #page{position:relative;width:660px;transform-origin:top left;padding:40px 18px 34px}
+  #blocks{position:relative}
   #page h1{font-size:clamp(28px,7vw,38px);font-weight:800;text-align:center;outline:none;border-radius:14px;padding:4px}
   #page h1:focus{background:rgba(52,130,255,.10)}
-  .blk{position:relative;border-radius:22px;cursor:pointer}
+  .blk{position:absolute;border-radius:22px;cursor:grab;touch-action:none}
+  .blk .resize{position:absolute;right:-10px;bottom:-10px;width:30px;height:30px;border-radius:50%;background:var(--primary);color:#fff;display:none;align-items:center;justify-content:center;font-size:15px;cursor:nwse-resize;z-index:6;box-shadow:0 6px 16px rgba(52,130,255,.4)}
+  .blk.selected .resize{display:flex}
   .blk.selected{outline:2.5px solid var(--primary);outline-offset:3px}
   .blk .handle{position:absolute;top:-14px;left:50%;transform:translateX(-50%);z-index:5;display:none;
     background:var(--primary);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:5px 14px;cursor:grab;touch-action:none;user-select:none;box-shadow:0 6px 16px rgba(52,130,255,.4)}
@@ -170,9 +173,31 @@ function blockInner(b){
   return frag;
 }
 
+const EST_H = {notice:76,heading:56,text:86,card:240,buttons:76,image:320,divider:36};
+function ensurePos(){
+  let y = 8;
+  data.blocks.forEach(b => {
+    if (!b.pos) { b.pos = { x: 3, y: y, w: 94 }; y += (EST_H[b.type] || 90) + 18; }
+  });
+}
+function fitCanvas(){
+  const scale = $('canvas').clientWidth / 660;
+  let maxY = 160;
+  document.querySelectorAll('#blocks .blk').forEach((el, i) => {
+    const b = data.blocks[i];
+    if (b && b.pos) maxY = Math.max(maxY, b.pos.y + el.offsetHeight + 30);
+  });
+  const pageH = 118 + maxY;
+  $('blocks').style.height = maxY + 'px';
+  $('page').style.height = pageH + 'px';
+  $('page').style.transform = `scale(${scale})`;
+  $('canvas').style.height = (pageH * scale) + 'px';
+}
+window.addEventListener('resize', fitCanvas);
 function render(){
   $('title').textContent = data.title || '';
   applyBg();
+  ensurePos();
   const box = $('blocks');
   box.innerHTML = '';
   if (!data.blocks.length) {
@@ -184,19 +209,71 @@ function render(){
   data.blocks.forEach((b, i) => {
     const el = document.createElement('div');
     el.className = 'blk' + (i === selected ? ' selected' : '');
+    el.style.left = b.pos.x + '%';
+    el.style.top = b.pos.y + 'px';
+    el.style.width = b.pos.w + '%';
     const handle = document.createElement('div');
     handle.className = 'handle';
     handle.textContent = '⠿ ' + (NAMES[b.type] || b.type) + ' · 按住拖动';
-    el.appendChild(handle);
+    const resize = document.createElement('div');
+    resize.className = 'resize';
+    resize.textContent = '⤡';
+    el.append(handle, resize);
     el.appendChild(blockInner(b));
-    el.addEventListener('click', ev => {
-      if (ev.target === handle) return;
-      select(i);
-      openEditor(i);
-    });
-    handle.addEventListener('pointerdown', ev => startDrag(ev, i, el));
+    el.addEventListener('pointerdown', ev => startFreeDrag(ev, i, el));
+    resize.addEventListener('pointerdown', ev => startResize(ev, i, el));
     box.appendChild(el);
   });
+  requestAnimationFrame(fitCanvas);
+}
+
+function startFreeDrag(ev, i, el){
+  if (ev.target.classList.contains('resize')) return;
+  ev.preventDefault();
+  const scale = $('canvas').clientWidth / 660;
+  const b = data.blocks[i];
+  const sx = ev.clientX, sy = ev.clientY;
+  const ox = b.pos.x, oy = b.pos.y;
+  let moved = false;
+  selected = i;
+  document.querySelectorAll('.blk').forEach((x,j)=>x.classList.toggle('selected', j===i));
+  function move(e){
+    const dx = (e.clientX - sx) / scale, dy = (e.clientY - sy) / scale;
+    if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+    if (!moved) return;
+    b.pos.x = Math.min(100 - b.pos.w, Math.max(0, ox + dx / 6.24));
+    b.pos.y = Math.max(0, oy + dy);
+    el.style.left = b.pos.x + '%';
+    el.style.top = b.pos.y + 'px';
+    fitCanvas();
+  }
+  function up(){
+    document.removeEventListener('pointermove', move);
+    document.removeEventListener('pointerup', up);
+    render();
+    if (!moved) openEditor(i);
+  }
+  document.addEventListener('pointermove', move);
+  document.addEventListener('pointerup', up);
+}
+function startResize(ev, i, el){
+  ev.preventDefault(); ev.stopPropagation();
+  const scale = $('canvas').clientWidth / 660;
+  const b = data.blocks[i];
+  const sx = ev.clientX, ow = b.pos.w;
+  function move(e){
+    const dx = (e.clientX - sx) / scale;
+    b.pos.w = Math.min(100 - b.pos.x, Math.max(22, ow + dx / 6.24));
+    el.style.width = b.pos.w + '%';
+    fitCanvas();
+  }
+  function up(){
+    document.removeEventListener('pointermove', move);
+    document.removeEventListener('pointerup', up);
+    render();
+  }
+  document.addEventListener('pointermove', move);
+  document.addEventListener('pointerup', up);
 }
 
 function select(i){ selected = i; render(); }
@@ -370,7 +447,7 @@ $('tb-add').onclick = () => {
       card:{type:t,title:'新卡片',desc:'说明文字',buttons:[{label:'直链下载',url:''}]},
       buttons:{type:t,buttons:[{label:'按钮',url:''}]}, image:{type:t,url:''}, divider:{type:t}
     }[t];
-    const at = selected >= 0 ? selected + 1 : data.blocks.length;
+    ensurePos(); const maxY = data.blocks.reduce((m,x)=>Math.max(m,(x.pos?x.pos.y:0)+(EST_H[x.type]||90)),0); tpl.pos={x:3,y:maxY+18,w:94}; const at = data.blocks.length;
     data.blocks.splice(at, 0, tpl);
     selected = at;
     render();

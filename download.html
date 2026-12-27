@@ -8,7 +8,10 @@
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{font-family:-apple-system,"PingFang SC","MiSans","Microsoft YaHei",sans-serif;color:#191b20;min-height:100vh;padding:46px 18px 36px;background:#f2f3f7}
   #bg{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center}
-  main{max-width:660px;margin:0 auto}
+  main{max-width:660px;margin:0 auto;position:relative}
+  #page{position:relative;width:660px;transform-origin:top left}
+  #blocks{position:relative}
+  .blk{position:absolute}
   h1{font-size:clamp(30px,7vw,40px);font-weight:800;text-align:center;color:#14161c}
   .notice{margin:18px auto 4px;max-width:560px;text-align:center;color:#7a5200;background:rgba(255,197,66,.22);
     border-radius:20px;padding:13px 18px;line-height:1.8;white-space:pre-wrap;font-size:14px;backdrop-filter:blur(14px)}
@@ -30,10 +33,12 @@
 </head>
 <body>
 <div id="bg"></div>
-<main>
-  <h1 id="title">加载中…</h1>
-  <div id="blocks"></div>
-  <footer>linglab.dpdns.org</footer>
+<main id="wrap">
+  <div id="page">
+    <h1 id="title">加载中…</h1>
+    <div id="blocks"></div>
+    <footer>linglab.dpdns.org</footer>
+  </div>
 </main>
 <script>
 const PRESETS = {
@@ -82,6 +87,9 @@ fetch('data.json?t=' + Date.now()).then(r => r.json()).then(d => {
   document.getElementById('title').textContent = d.title || '';
   applyBg(d.background);
   const box = document.getElementById('blocks');
+  const EST_H = {notice:76,heading:56,text:86,card:240,buttons:76,image:320,divider:36};
+  let autoY = 8;
+  (d.blocks || []).forEach(b => { if (!b.pos) { b.pos = {x:3,y:autoY,w:94}; autoY += (EST_H[b.type]||90) + 18; } });
   (d.blocks || []).forEach(b => {
     let el = null;
     if (b.type === 'notice' && b.text) { el = document.createElement('div'); el.className='notice'; el.textContent=b.text; }
@@ -96,8 +104,31 @@ fetch('data.json?t=' + Date.now()).then(r => r.json()).then(d => {
       const desc=document.createElement('div'); desc.className='desc'; desc.textContent=b.desc||'';
       el.append(h, desc, btnsEl(b.buttons, false));
     }
-    if (el) box.appendChild(el);
+    if (el) {
+      const wrapEl = document.createElement('div');
+      wrapEl.className = 'blk';
+      wrapEl.style.left = b.pos.x + '%';
+      wrapEl.style.top = b.pos.y + 'px';
+      wrapEl.style.width = b.pos.w + '%';
+      wrapEl.appendChild(el);
+      box.appendChild(wrapEl);
+    }
   });
+  function fit(){
+    const scale = document.getElementById('wrap').clientWidth / 660;
+    let maxY = 160;
+    box.querySelectorAll('.blk').forEach((el, i) => {
+      const b = (d.blocks || [])[i];
+      if (b) maxY = Math.max(maxY, b.pos.y + el.offsetHeight + 30);
+    });
+    box.style.height = maxY + 'px';
+    const page = document.getElementById('page');
+    page.style.transform = 'scale(' + scale + ')';
+    document.getElementById('wrap').style.height = ((118 + maxY + 60) * scale) + 'px';
+  }
+  requestAnimationFrame(fit);
+  window.addEventListener('resize', fit);
+  setTimeout(fit, 600);
 }).catch(() => { document.getElementById('title').textContent = '加载失败，请刷新'; });
 </script>
 </body>
