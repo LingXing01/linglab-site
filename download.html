@@ -52,6 +52,19 @@ function applyBg(bg){
   }
   document.body.style.color = (bg && bg.preset === 'night' && !bg.image) ? '#eef2ff' : '';
 }
+const BTN_COLORS = {blue:'#3482ff',green:'#00b578',orange:'#ff7a1a',purple:'#7c5cff',pink:'#f0518f',black:'#23252d',white:'rgba(255,255,255,.9)'};
+function styleBtn(el, b){
+  const c = BTN_COLORS[b.color] || BTN_COLORS.blue;
+  el.style.background = b.style === 'outline' ? 'transparent' : c;
+  el.style.color = b.style === 'outline' ? (b.color === 'white' ? '#3482ff' : c) : (b.color === 'white' ? '#23252d' : '#fff');
+  el.style.border = b.style === 'outline' ? '2px solid ' + c : '2px solid transparent';
+  el.style.boxShadow = b.style === 'outline' ? 'none' : '0 10px 24px rgba(60,70,110,.22)';
+  el.style.borderRadius = b.shape === 'round' ? '18px' : '999px';
+  const pad = {s:'9px 16px', m:'13px 22px', l:'16px 30px'}[b.size] || '13px 22px';
+  el.style.padding = pad;
+  el.style.fontSize = {s:'13px', m:'14px', l:'16px'}[b.size] || '14px';
+  if (b.wide) { el.style.flex = '1 1 100%'; el.style.textAlign = 'center'; }
+}
 function btnsEl(buttons, center){
   const wrap = document.createElement('div');
   wrap.className = 'btns' + (center ? ' center' : '');
@@ -59,6 +72,7 @@ function btnsEl(buttons, center){
     if (!b.url) return;
     const a = document.createElement('a');
     a.href = b.url; a.textContent = b.label || '打开链接'; a.rel = 'noopener';
+    styleBtn(a, b);
     wrap.appendChild(a);
   });
   return wrap;

@@ -73,6 +73,17 @@
   .sheetbtns{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
   .sheetbtns .pill{flex:1;padding:14px}
   .danger{background:rgba(255,59,48,.10);color:#d92d20}
+  .btnedit{background:#fff;border-radius:22px;padding:14px;margin-top:12px;box-shadow:0 8px 22px rgba(60,70,110,.08)}
+  .btnedit .linkrow{margin-top:0}
+  .btnedit input{background:#f2f3f7}
+  .btnstyle{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .btnstyle select{width:auto;padding:9px 10px;border-radius:999px;font-size:13px;background:#f2f3f7}
+  .dots{display:flex;gap:7px}
+  .dot{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid rgba(20,22,28,.08)}
+  .dot.on{outline:2.5px solid var(--primary);outline-offset:2px}
+  .widechk{display:flex;align-items:center;gap:5px;margin:0;font-size:13px;color:#2b2f3a}
+  .widechk input{width:auto}
+  .l-del{padding:9px 14px;font-size:13px}
 </style>
 </head>
 <body>
@@ -126,6 +137,18 @@ function applyBg(){
   $('page').style.color = (bg.preset === 'night' && !bg.image) ? '#eef2ff' : '';
 }
 
+const BTN_COLORS = {blue:'#3482ff',green:'#00b578',orange:'#ff7a1a',purple:'#7c5cff',pink:'#f0518f',black:'#23252d',white:'rgba(255,255,255,.9)'};
+function styleBtn(el, b){
+  const c = BTN_COLORS[b.color] || BTN_COLORS.blue;
+  el.style.background = b.style === 'outline' ? 'transparent' : c;
+  el.style.color = b.style === 'outline' ? (b.color === 'white' ? '#3482ff' : c) : (b.color === 'white' ? '#23252d' : '#fff');
+  el.style.border = b.style === 'outline' ? '2px solid ' + c : '2px solid transparent';
+  el.style.boxShadow = b.style === 'outline' ? 'none' : '0 10px 24px rgba(60,70,110,.22)';
+  el.style.borderRadius = b.shape === 'round' ? '18px' : '999px';
+  el.style.padding = {s:'9px 16px', m:'13px 22px', l:'16px 30px'}[b.size] || '13px 22px';
+  el.style.fontSize = {s:'13px', m:'14px', l:'16px'}[b.size] || '14px';
+  if (b.wide) { el.style.flex = '1 1 100%'; el.style.textAlign = 'center'; }
+}
 function blockInner(b){
   const frag = document.createDocumentFragment();
   const mk = (tag, cls, text) => { const e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e; };
@@ -136,7 +159,7 @@ function blockInner(b){
   else if (b.type==='image') { const i=mk('img','block'); i.src=b.url||''; i.alt=''; frag.appendChild(i); }
   else if (b.type==='buttons' || b.type==='card') {
     const btns = mk('div','btns' + (b.type==='buttons' ? ' center' : ''));
-    (b.buttons||[]).forEach(x => btns.appendChild(mk('span',null,x.label||'按钮')));
+    (b.buttons||[]).forEach(x => { const sp=mk('span',null,x.label||'按钮'); styleBtn(sp,x); btns.appendChild(sp); });
     if (b.type==='buttons') frag.appendChild(btns);
     else {
       const card = mk('section','card');
@@ -230,7 +253,17 @@ $('mask').onclick = closeSheet;
 
 function linkRows(buttons){
   return (buttons && buttons.length ? buttons : [{label:'直链下载',url:''}])
-    .map(b => `<div class="linkrow"><input class="l-label" placeholder="按钮文字" value="${(b.label||'').replace(/"/g,'&quot;')}"><input class="l-url" placeholder="https:// 跳转链接" value="${(b.url||'').replace(/"/g,'&quot;')}"></div>`).join('');
+    .map((b,idx) => `<div class="btnedit">
+      <div class="linkrow"><input class="l-label" placeholder="按钮文字" value="${(b.label||'').replace(/"/g,'&quot;')}"><input class="l-url" placeholder="https:// 跳转链接" value="${(b.url||'').replace(/"/g,'&quot;')}"></div>
+      <div class="btnstyle">
+        <div class="dots">${Object.entries(BTN_COLORS).map(([k,v])=>`<span class="dot ${(b.color||'blue')===k?'on':''}" data-color="${k}" style="background:${v}"></span>`).join('')}</div>
+        <select class="l-style"><option value="fill" ${b.style!=='outline'?'selected':''}>实心</option><option value="outline" ${b.style==='outline'?'selected':''}>描边</option></select>
+        <select class="l-shape"><option value="pill" ${b.shape!=='round'?'selected':''}>胶囊</option><option value="round" ${b.shape==='round'?'selected':''}>圆角</option></select>
+        <select class="l-size"><option value="s" ${b.size==='s'?'selected':''}>小</option><option value="m" ${!b.size||b.size==='m'?'selected':''}>中</option><option value="l" ${b.size==='l'?'selected':''}>大</option></select>
+        <label class="widechk"><input type="checkbox" class="l-wide" ${b.wide?'checked':''}>整行</label>
+        <button class="pill danger l-del" type="button">删</button>
+      </div>
+    </div>`).join('');
 }
 
 function openEditor(i){
@@ -263,10 +296,15 @@ function openEditor(i){
     if ($('f-title')) b.title = $('f-title').value;
     if ($('f-desc')) b.desc = $('f-desc').value;
     if ($('f-url')) b.url = $('f-url').value.trim();
-    const rows = document.querySelectorAll('#f-links .linkrow');
+    const rows = document.querySelectorAll('#f-links .btnedit');
     if (rows.length) b.buttons = [...rows].map(r => ({
       label: r.querySelector('.l-label').value.trim(),
-      url: r.querySelector('.l-url').value.trim()
+      url: r.querySelector('.l-url').value.trim(),
+      color: (r.querySelector('.dot.on')||{}).dataset?.color || 'blue',
+      style: r.querySelector('.l-style').value,
+      shape: r.querySelector('.l-shape').value,
+      size: r.querySelector('.l-size').value,
+      wide: r.querySelector('.l-wide').checked
     }));
     render();
   };
@@ -277,6 +315,15 @@ function openEditor(i){
     d.innerHTML = linkRows([{label:'',url:''}]);
     $('f-links').appendChild(d.firstChild);
   };
+  $('sheet-body').addEventListener('click', e => {
+    if (e.target.classList.contains('dot')) {
+      e.target.parentElement.querySelectorAll('.dot').forEach(d => d.classList.remove('on'));
+      e.target.classList.add('on'); sync();
+    }
+    if (e.target.classList.contains('l-del')) {
+      e.target.closest('.btnedit').remove(); sync();
+    }
+  });
   const file = $('f-file');
   if (file) file.onchange = async () => {
     const url = await uploadImage(file.files[0]);
