@@ -27,11 +27,13 @@
 <body>
 <main>
   <h1>管理员端</h1>
-  <p class="hint">改组件、加按钮、调顺序，点「发布更新」后 1–2 分钟，别人打开网页就是新版。Token 只存在你这台设备的浏览器里。</p>
+  <p class="hint">改组件、加按钮、调顺序，点「发布更新」后 1–2 分钟，别人打开网页就是新版。用你的 GitHub 账号登录，任何设备都能进。</p>
 
-  <label>GitHub Token（只给 linglab-site 仓库 Contents 读写）</label>
-  <input id="token" type="password" placeholder="github_pat_..." autocomplete="off">
-  <button class="ghost" id="load">加载现有页面</button>
+  <div id="authbox">
+    <button class="primary" id="login" style="margin-top:0">用 GitHub 登录</button>
+    <button class="ghost" id="load" style="display:none">加载现有页面</button>
+    <button class="ghost" id="logout" style="display:none">退出登录</button>
+  </div>
 
   <label>页面大标题</label>
   <input id="title">
@@ -41,16 +43,12 @@
   <div id="status"></div>
 </main>
 <script>
-const OWNER='LingXing01', REPO='linglab-site', PATH='data.json';
+const WORKER='https://linglab-admin.lingxing523.workers.dev';
 const $=id=>document.getElementById(id);
-let sha=null;
-$('token').value=localStorage.getItem('gh_token')||'';
 const TYPES={notice:'公告',heading:'小标题',text:'文本段落',card:'卡片（标题+说明+按钮）',buttons:'按钮组',image:'图片',divider:'分割线'};
 
 function status(t){$('status').textContent=t;}
-function headers(){return{'Authorization':'Bearer '+$('token').value.trim(),'Accept':'application/vnd.github+json','Content-Type':'application/json'};}
-function b64encode(s){const b=new TextEncoder().encode(s);let bin='';b.forEach(x=>bin+=String.fromCharCode(x));return btoa(bin);}
-function b64decode(s){const bin=atob(s.replace(/\n/g,''));return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)));}
+
 
 function linkRow(l){
   const r=document.createElement('div');r.className='linkrow';
@@ -120,43 +118,60 @@ function collect(){
 }
 
 $('add').onclick=()=>$('blocks').appendChild(blockEl());
+fetch(WORKER+'/api/me',{credentials:'include'}).then(r=>r.json()).then(j=>{
+  if(j.loggedIn){
+    $('login').style.display='none';
+    $('load').style.display='';
+    $('logout').style.display='';
+    status('已登录：'+j.user+'，正在加载现有页面…');
+    loadData();
+  }else{
+    status('点「用 GitHub 登录」后就能编辑发布。');
+  }
+}).catch(()=>status('连不上登录服务器，检查网络后刷新。'));
 
-$('load').onclick=async()=>{
-  localStorage.setItem('gh_token',$('token').value.trim());
+$('login').onclick=()=>{location.href=WORKER+'/login';};
+$('logout').onclick=()=>{location.href=WORKER+'/logout';};
+
+async function loadData(){
   status('加载中…');
   try{
-    const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`,{headers:headers()});
-    if(r.status===404){status('仓库里还没有 data.json，填好点发布会自动创建。');sha=null;return;}
-    if(!r.ok)throw new Error('GitHub 返回 '+r.status+'，检查 Token 权限');
-    const j=await r.json();sha=j.sha;
-    const d=JSON.parse(b64decode(j.content));
-    $('title').value=d.title||'';
+    const r=await fetch(WORKER+'/api/data',{credentials:'include'});
+    if(r.status===401){status('还没登录，点上面「用 GitHub 登录」。');return;}
+    if(!r.ok)throw new Error('服务器返回 '+r.status);
+    const j=await r.json();
+    if(!j.data){status('还没有发布内容，填好点发布会自动创建。');return;}
+    $('title').value=j.data.title||'';
     $('blocks').innerHTML='';
-    (d.blocks||[]).forEach(b=>$('blocks').appendChild(blockEl(b)));
+    (j.data.blocks||[]).forEach(b=>$('blocks').appendChild(blockEl(b)));
     status('加载成功，改完点「发布更新」。');
   }catch(e){status('加载失败：'+e.message);}
-};
+}
+$('load').onclick=loadData;
 
 $('publish').onclick=async()=>{
-  localStorage.setItem('gh_token',$('token').value.trim());
-  if(!$('token').value.trim()){status('先填 Token');return;}
   status('发布中…');
   try{
-    if(!sha){
-      const r0=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`,{headers:headers()});
-      if(r0.ok)sha=(await r0.json()).sha;
-    }
-    const body={message:'Update page via admin',content:b64encode(JSON.stringify(collect(),null,2))};
-    if(sha)body.sha=sha;
-    const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`,
-      {method:'PUT',headers:headers(),body:JSON.stringify(body)});
-    if(!r.ok)throw new Error('GitHub 返回 '+r.status+'：'+(await r.text()).slice(0,200));
-    sha=(await r.json()).content.sha;
+    const r=await fetch(WORKER+'/api/data',{method:'PUT',credentials:'include',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({data:collect()})});
+    if(r.status===401){status('登录已过期，重新点「用 GitHub 登录」。');return;}
+    if(!r.ok)throw new Error('服务器返回 '+r.status);
     status('发布成功 ✅ 1–2 分钟后别人打开网页就是新版。');
   }catch(e){status('发布失败：'+e.message);}
 };
 
 $('blocks').appendChild(blockEl());
+fetch(WORKER+'/api/me',{credentials:'include'}).then(r=>r.json()).then(j=>{
+  if(j.loggedIn){
+    $('login').style.display='none';
+    $('load').style.display='';
+    $('logout').style.display='';
+    status('已登录：'+j.user+'，正在加载现有页面…');
+    loadData();
+  }else{
+    status('点「用 GitHub 登录」后就能编辑发布。');
+  }
+}).catch(()=>status('连不上登录服务器，检查网络后刷新。'));
 </script>
 </body>
 </html>
