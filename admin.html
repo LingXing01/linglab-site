@@ -564,26 +564,6 @@ function renderNav(){
     document.addEventListener('pointermove', move);
     document.addEventListener('pointerup', up);
   };
-  grip.onpointerdown = ev => {
-    ev.preventDefault();
-    const scale = $('canvas').clientWidth / 660;
-    const sx = ev.clientX, sy = ev.clientY;
-    const startLeft = nav.offsetLeft + nav.offsetWidth/2, startTop = nav.offsetTop;
-    let raf = 0;
-    function move(e){
-      if (raf) return;
-      raf = requestAnimationFrame(() => { raf = 0;
-      const dx = (e.clientX - sx) / scale, dy = (e.clientY - sy) / scale;
-      n.position = 'custom';
-      n.posXY = { x: Math.min(80, Math.max(20, (startLeft + dx) / 660 * 100)), y: Math.min(1020, Math.max(36, startTop + dy)) };
-      applyNavStyle(nav, n);
-      grip.style.left = (nav.offsetLeft + nav.offsetWidth/2) + 'px';
-      grip.style.top = Math.max(4, nav.offsetTop - 34) + 'px';
-    }
-    function up(){ document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); renderNav(); }
-    document.addEventListener('pointermove', move);
-    document.addEventListener('pointerup', up);
-  };
   if (window.LiquidGlass) LiquidGlass.auto();
   requestAnimationFrame(() => applyNavStyle(nav, n));
   nav.querySelectorAll('a').forEach((a, idx) => a.addEventListener('click', e => { e.preventDefault(); n.active = idx; }));
