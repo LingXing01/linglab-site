@@ -117,6 +117,11 @@
   #bottomnav{z-index:5}
   #navgrip{position:absolute;z-index:6;display:none;background:var(--primary);color:#fff;font-size:12px;font-weight:700;
     border-radius:999px;padding:5px 14px;cursor:grab;touch-action:none;user-select:none;box-shadow:0 6px 16px rgba(52,130,255,.4)}
+  #navgrip{white-space:nowrap}
+  #navresize{position:absolute;z-index:6;display:none;width:26px;height:26px;border-radius:50%;background:var(--primary);
+    color:#fff;font-size:14px;line-height:26px;text-align:center;cursor:nwse-resize;touch-action:none;user-select:none;
+    box-shadow:0 6px 16px rgba(52,130,255,.4)}
+  #canvaswrap{max-height:72vh;overflow-y:auto}
 </style>
 </head>
 <body data-glass-source="#bg">
@@ -140,7 +145,7 @@
       <h1 id="title" contenteditable="true" spellcheck="false">凌星工具菜单</h1>
       <div id="blocks"></div>
     </div>
-    <div id="navgrip" title="拖动导航栏">⠿ 拖动导航栏</div>
+    <div id="navgrip" title="拖动导航栏">⠿ 拖动</div><div id="navresize" title="拖动调整导航栏大小">↘</div>
     <nav id="bottomnav" style="display:none"></nav>
   </div>
 </div>
@@ -307,7 +312,7 @@ function fitCanvas(){
     const b = data.blocks[i];
     if (b && b.pos) maxY = Math.max(maxY, b.pos.y + el.offsetHeight + 30);
   });
-  const pageH = 118 + maxY + 96;
+  const pageH = Math.max(118 + maxY + 96, 1150);
   $('blocks').style.height = maxY + 'px';
   $('page').style.height = pageH + 'px';
   $('page').style.transform = `scale(${scale})`;
@@ -452,6 +457,27 @@ function positionGrip(nav, n){
     grip.style.top = Math.max(4, nav.offsetTop - 34) + 'px';
     grip.style.transform = 'translateX(-50%)';
   });
+  const rz = $('navresize');
+  rz.style.display = 'block';
+  requestAnimationFrame(() => {
+    rz.style.left = (nav.offsetLeft + nav.offsetWidth - 8) + 'px';
+    rz.style.top = (nav.offsetTop + nav.offsetHeight - 8) + 'px';
+  });
+  rz.onpointerdown = ev => {
+    ev.preventDefault(); ev.stopPropagation();
+    const scale = $('canvas').clientWidth / 660;
+    const sx = ev.clientX, startLen = n.length || 92;
+    function move(e){
+      n.length = Math.min(100, Math.max(40, startLen + (e.clientX - sx) / scale / 660 * 100 * 2));
+      applyNavStyle(nav, n);
+      rz.style.left = (nav.offsetLeft + nav.offsetWidth - 8) + 'px';
+      rz.style.top = (nav.offsetTop + nav.offsetHeight - 8) + 'px';
+      grip.style.left = (nav.offsetLeft + nav.offsetWidth/2) + 'px';
+    }
+    function up(){ document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); }
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', up);
+  };
   grip.onpointerdown = ev => {
     ev.preventDefault();
     const scale = $('canvas').clientWidth / 660;
@@ -460,7 +486,7 @@ function positionGrip(nav, n){
     function move(e){
       const dx = (e.clientX - sx) / scale, dy = (e.clientY - sy) / scale;
       n.position = 'custom';
-      n.posXY = { x: Math.min(92, Math.max(8, (startLeft + dx) / 660 * 100)), y: Math.max(36, startTop + dy) };
+      n.posXY = { x: Math.min(80, Math.max(20, (startLeft + dx) / 660 * 100)), y: Math.min(1020, Math.max(36, startTop + dy)) };
       applyNavStyle(nav, n);
       grip.style.left = (nav.offsetLeft + nav.offsetWidth/2) + 'px';
       grip.style.top = Math.max(4, nav.offsetTop - 34) + 'px';
@@ -473,7 +499,7 @@ function positionGrip(nav, n){
 function renderNav(){
   const nav = $('bottomnav');
   const n = data.nav;
-  if (!n || !n.enabled || !(n.items || []).length) { nav.style.display = 'none'; $('navgrip').style.display = 'none'; return; }
+  if (!n || !n.enabled || !(n.items || []).length) { nav.style.display = 'none'; $('navgrip').style.display = 'none'; $('navresize').style.display = 'none'; return; }
   nav.style.display = 'flex';
   const sig = JSON.stringify(n.items);
   if (nav._sig === sig && nav.querySelector('a')) {
@@ -503,6 +529,27 @@ function renderNav(){
     grip.style.top = Math.max(4, nav.offsetTop - 34) + 'px';
     grip.style.transform = 'translateX(-50%)';
   });
+  const rz = $('navresize');
+  rz.style.display = 'block';
+  requestAnimationFrame(() => {
+    rz.style.left = (nav.offsetLeft + nav.offsetWidth - 8) + 'px';
+    rz.style.top = (nav.offsetTop + nav.offsetHeight - 8) + 'px';
+  });
+  rz.onpointerdown = ev => {
+    ev.preventDefault(); ev.stopPropagation();
+    const scale = $('canvas').clientWidth / 660;
+    const sx = ev.clientX, startLen = n.length || 92;
+    function move(e){
+      n.length = Math.min(100, Math.max(40, startLen + (e.clientX - sx) / scale / 660 * 100 * 2));
+      applyNavStyle(nav, n);
+      rz.style.left = (nav.offsetLeft + nav.offsetWidth - 8) + 'px';
+      rz.style.top = (nav.offsetTop + nav.offsetHeight - 8) + 'px';
+      grip.style.left = (nav.offsetLeft + nav.offsetWidth/2) + 'px';
+    }
+    function up(){ document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); }
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', up);
+  };
   grip.onpointerdown = ev => {
     ev.preventDefault();
     const scale = $('canvas').clientWidth / 660;
@@ -511,7 +558,7 @@ function renderNav(){
     function move(e){
       const dx = (e.clientX - sx) / scale, dy = (e.clientY - sy) / scale;
       n.position = 'custom';
-      n.posXY = { x: Math.min(92, Math.max(8, (startLeft + dx) / 660 * 100)), y: Math.max(36, startTop + dy) };
+      n.posXY = { x: Math.min(80, Math.max(20, (startLeft + dx) / 660 * 100)), y: Math.min(1020, Math.max(36, startTop + dy)) };
       applyNavStyle(nav, n);
       grip.style.left = (nav.offsetLeft + nav.offsetWidth/2) + 'px';
       grip.style.top = Math.max(4, nav.offsetTop - 34) + 'px';
