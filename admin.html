@@ -114,6 +114,7 @@
   #bottomnav a{text-align:center}
   #bottomnav a .ic{display:flex;align-items:center;justify-content:center;margin:0 auto}
   #bottomnav a .ic svg{display:block}
+  #bottomnav{z-index:5}
 </style>
 </head>
 <body data-glass-source="#bg">
@@ -449,6 +450,7 @@ function renderNav(){
   applyNavStyle(nav, n);
   nav.setAttribute('data-glass', 'tabs');
   if (window.LiquidGlass) LiquidGlass.auto();
+  requestAnimationFrame(() => applyNavStyle(nav, n));
   nav.querySelectorAll('a').forEach((a, idx) => a.addEventListener('click', e => { e.preventDefault(); n.active = idx; }));
 }
 

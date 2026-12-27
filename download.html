@@ -227,6 +227,7 @@ fetch('data.json?t=' + Date.now()).then(r => r.json()).then(d => {
     applyNavStyle(nav, d.nav);
     nav.setAttribute('data-glass', 'tabs');
     if (window.LiquidGlass) LiquidGlass.auto();
+  requestAnimationFrame(() => applyNavStyle(nav, d.nav));
   }
   document.title = d.title || 'LingLab';
   document.getElementById('title').textContent = d.title || '';
