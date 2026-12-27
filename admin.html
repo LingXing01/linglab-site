@@ -129,6 +129,10 @@
   #bottomnav .nav-resize{position:absolute;right:-12px;bottom:-12px;width:28px;height:28px;border-radius:50%;
     background:var(--primary);color:#fff;font-size:15px;font-style:normal;line-height:28px;text-align:center;
     cursor:nwse-resize;touch-action:none;z-index:7;box-shadow:0 6px 16px rgba(52,130,255,.45)}
+  #navframe{position:absolute;z-index:6;border:2px solid var(--primary);border-radius:999px;pointer-events:none;display:none}
+  #navframe .nf-resize{position:absolute;right:-13px;bottom:-13px;width:28px;height:28px;border-radius:50%;
+    background:var(--primary);color:#fff;font-size:15px;line-height:28px;text-align:center;cursor:nwse-resize;
+    touch-action:none;pointer-events:auto;box-shadow:0 6px 16px rgba(52,130,255,.45)}
 </style>
 </head>
 <body data-glass-source="#bg">
@@ -152,6 +156,7 @@
       <h1 id="title" contenteditable="true" spellcheck="false">凌星工具菜单</h1>
       <div id="blocks"></div>
     </div>
+    <div id="navframe"><i class="nf-resize">⤡</i></div>
     <nav id="bottomnav" style="display:none"></nav>
   </div>
 </div>
@@ -458,8 +463,32 @@ function applyNavStyle(nav, n){
   });
 }
 
+function syncNavFrame(nav){
+  const f = $('navframe');
+  f.style.display = 'block';
+  f.style.left = (nav.offsetLeft - 4) + 'px';
+  f.style.top = (nav.offsetTop - 4) + 'px';
+  f.style.width = (nav.offsetWidth + 8) + 'px';
+  f.style.height = (nav.offsetHeight + 8) + 'px';
+  f.style.borderRadius = Math.min(999, nav.offsetHeight / 2 + 4) + 'px';
+}
 function positionGrip(nav, n){
-  // same edit mode as other components: drag the nav itself, resize from its corner
+  // same edit mode as other components: selection frame, drag nav to move, frame corner to resize
+  requestAnimationFrame(() => syncNavFrame(nav));
+  const nf = $('navframe').querySelector('.nf-resize');
+  nf.onpointerdown = ev => {
+    ev.preventDefault(); ev.stopPropagation();
+    const scale = $('canvas').clientWidth / 660;
+    const sx = ev.clientX, startLen = n.length || 92;
+    function move(e){
+      n.length = Math.min(100, Math.max(40, startLen + (e.clientX - sx) / scale / 660 * 100 * 2));
+      applyNavStyle(nav, n);
+      syncNavFrame(nav);
+    }
+    function up(){ document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); syncNavFrame(nav); }
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', up);
+  };
   if (!nav.querySelector('.nav-resize')) {
     const rz = document.createElement('i');
     rz.className = 'nav-resize'; rz.textContent = '⤡';
@@ -491,11 +520,12 @@ function positionGrip(nav, n){
       raf = requestAnimationFrame(() => {
         raf = 0;
         nav.style.transform = `translate(${lastDx}px, ${lastDy}px)`;
+        $('navframe').style.transform = `translate(${lastDx}px, ${lastDy}px)`;
       });
     }
     function up(){
       document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up);
-      nav.style.transform = '';
+      nav.style.transform = ''; $('navframe').style.transform = '';
       if (moved) {
         n.position = 'custom';
         n.posXY = { x: Math.min(80, Math.max(20, (startLeft + lastDx) / 660 * 100)), y: Math.min(1020, Math.max(36, startTop + lastDy)) };
@@ -509,7 +539,7 @@ function positionGrip(nav, n){
 function renderNav(){
   const nav = $('bottomnav');
   const n = data.nav;
-  if (!n || !n.enabled || !(n.items || []).length) { nav.style.display = 'none'; return; }
+  if (!n || !n.enabled || !(n.items || []).length) { nav.style.display = 'none'; $('navframe').style.display = 'none'; return; }
   nav.style.display = 'flex';
   const sig = JSON.stringify(n.items);
   if (nav._sig === sig && nav.querySelector('a')) {
