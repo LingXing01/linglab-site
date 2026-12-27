@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LingLab</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(1000px 700px at 70% -10%,#2b3a67,#0b0f1d 60%);color:#e8ecf6;min-height:100vh;padding:32px 16px}
+  main{max-width:640px;margin:0 auto}
+  h1{font-size:30px;text-align:center;margin-bottom:8px}
+  .notice{color:#fbbf24;text-align:center;line-height:1.8;margin:12px 0;white-space:pre-wrap}
+  .heading{font-size:20px;margin:26px 0 10px}
+  .text{line-height:1.9;color:#c3cdea;white-space:pre-wrap;margin:12px 0}
+  .card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:20px;margin-top:16px}
+  .card h2{font-size:19px}
+  .card .desc{white-space:pre-wrap;line-height:1.8;color:#aebadd;margin-top:8px;font-size:14px}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .btns.center{justify-content:center}
+  .btns a{padding:11px 18px;border-radius:999px;background:linear-gradient(90deg,#38bdf8,#818cf8);color:#fff;text-decoration:none;font-weight:600;font-size:14px}
+  img.block{width:100%;border-radius:16px;margin-top:16px;display:block}
+  hr{border:0;border-top:1px solid rgba(255,255,255,.12);margin:26px 0}
+  footer{margin-top:40px;text-align:center;color:#66779e;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">加载中…</h1>
+  <div id="blocks"></div>
+  <footer>linglab.dpdns.org</footer>
+</main>
+<script>
+function btnsEl(buttons, center){
+  const wrap = document.createElement('div');
+  wrap.className = 'btns' + (center ? ' center' : '');
+  (buttons || []).forEach(b => {
+    if (!b.url) return;
+    const a = document.createElement('a');
+    a.href = b.url; a.textContent = b.label || '打开链接'; a.rel = 'noopener';
+    wrap.appendChild(a);
+  });
+  return wrap;
+}
+fetch('data.json?t=' + Date.now()).then(r => r.json()).then(d => {
+  document.title = d.title || 'LingLab';
+  document.getElementById('title').textContent = d.title || '';
+  const box = document.getElementById('blocks');
+  (d.blocks || []).forEach(b => {
+    let el = null;
+    if (b.type === 'notice' && b.text) { el = document.createElement('div'); el.className='notice'; el.textContent=b.text; }
+    else if (b.type === 'heading') { el = document.createElement('div'); el.className='heading'; el.textContent=b.text||''; }
+    else if (b.type === 'text') { el = document.createElement('div'); el.className='text'; el.textContent=b.text||''; }
+    else if (b.type === 'buttons') { el = btnsEl(b.buttons, true); }
+    else if (b.type === 'image' && b.url) { el = document.createElement('img'); el.className='block'; el.src=b.url; el.alt=b.alt||''; }
+    else if (b.type === 'divider') { el = document.createElement('hr'); }
+    else if (b.type === 'card') {
+      el = document.createElement('section'); el.className='card';
+      const h=document.createElement('h2'); h.textContent=b.title||'';
+      const desc=document.createElement('div'); desc.className='desc'; desc.textContent=b.desc||'';
+      el.append(h, desc, btnsEl(b.buttons, false));
+    }
+    if (el) box.appendChild(el);
+  });
+}).catch(() => { document.getElementById('title').textContent = '加载失败，请刷新'; });
+</script>
+</body>
+</html>
