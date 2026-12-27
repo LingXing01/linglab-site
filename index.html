@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LingLab · 凌星实验室</title>
+<meta name="description" content="LingLab 凌星实验室 — 个人主页，正在建设中。">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(1200px 800px at 70% -10%, #2b3a67 0%, #141a2e 45%, #0b0f1d 100%);
+    color: #e8ecf6; overflow: hidden; position: relative;
+  }
+  .stars { position: absolute; inset: 0; }
+  .stars span {
+    position: absolute; border-radius: 50%; background: #fff;
+    animation: twinkle 3s ease-in-out infinite;
+  }
+  @keyframes twinkle { 0%,100% { opacity: .25; } 50% { opacity: .95; } }
+  main { position: relative; text-align: center; padding: 24px; max-width: 560px; }
+  .badge {
+    display: inline-block; padding: 6px 14px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.06);
+    font-size: 13px; letter-spacing: .12em; color: #b9c6e8; margin-bottom: 22px;
+  }
+  h1 { font-size: clamp(42px, 9vw, 68px); font-weight: 800; letter-spacing: .02em; }
+  h1 .grad {
+    background: linear-gradient(90deg, #7dd3fc, #a5b4fc, #f0abfc);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .sub { margin-top: 10px; font-size: clamp(16px, 4vw, 20px); color: #c3cdea; letter-spacing: .35em; }
+  p.desc { margin: 26px auto 0; line-height: 1.9; color: #93a3c7; font-size: 15px; max-width: 440px; }
+  .cards { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 34px; }
+  .card {
+    width: 150px; padding: 18px 14px; border-radius: 16px; text-align: left;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
+    backdrop-filter: blur(6px);
+  }
+  .card b { display: block; font-size: 15px; margin-bottom: 6px; color: #eef2ff; }
+  .card small { color: #8fa0c4; line-height: 1.6; font-size: 12.5px; }
+  footer { margin-top: 42px; font-size: 13px; color: #66779e; letter-spacing: .08em; }
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<main>
+  <div class="badge">LINGLAB · EST. 2026</div>
+  <h1><span class="grad">LingLab</span></h1>
+  <div class="sub">凌 星 实 验 室</div>
+  <p class="desc">这里是凌星的个人实验室，折腾 Android、脚本与各种小工具。站点正在建设中，更多内容即将上线。</p>
+  <div class="cards">
+    <div class="card"><b>开机动画工作室</b><small>导入图片 / 视频，导出 bootanimation 与 Magisk 模块</small></div>
+    <div class="card"><b>脚本实验室</b><small>长期运行的自动化小脚本，持续更新中</small></div>
+    <div class="card"><b>敬请期待</b><small>新项目正在路上……</small></div>
+  </div>
+  <footer>linglab.dpdns.org</footer>
+</main>
+<script>
+  const box = document.getElementById('stars');
+  for (let i = 0; i < 90; i++) {
+    const s = document.createElement('span');
+    const size = Math.random() * 2 + 1;
+    s.style.width = s.style.height = size + 'px';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 100 + '%';
+    s.style.animationDelay = (Math.random() * 3) + 's';
+    box.appendChild(s);
+  }
+</script>
+</body>
+</html>
