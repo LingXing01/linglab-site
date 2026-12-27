@@ -21,7 +21,8 @@
     box-shadow:0 14px 36px rgba(60,70,110,.13);backdrop-filter:blur(18px) saturate(1.5)}
   .card h2{font-size:20px;font-weight:750}
   .card .desc{white-space:pre-wrap;line-height:1.85;color:#5b6172;margin-top:9px;font-size:14px}
-  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .btns{position:relative;margin-top:18px}
+  .btns a{position:absolute;text-align:center;white-space:nowrap;overflow:hidden}
   .btns.center{justify-content:center}
   .btns a{padding:13px 22px;border-radius:999px;color:#fff;text-decoration:none;font-weight:650;font-size:14px;
     background:#3482ff;box-shadow:0 10px 24px rgba(52,130,255,.32);transition:transform .15s ease}
@@ -73,13 +74,25 @@ function styleBtn(el, b){
 function btnsEl(buttons, center){
   const wrap = document.createElement('div');
   wrap.className = 'btns' + (center ? ' center' : '');
+  let y = 0, x = 0, maxB = 60;
   (buttons || []).forEach(b => {
+    if (!b.pos) {
+      const w = b.wide ? 100 : 47;
+      if (x + w > 100) { x = 0; y += 60; }
+      b.pos = { x: x, y: y, w: w };
+      x += w + 3;
+      if (b.wide) { x = 0; y += 64; }
+    }
+    maxB = Math.max(maxB, b.pos.y + ({s:40,m:48,l:56}[b.size] || 48) + 6);
     if (!b.url) return;
     const a = document.createElement('a');
     a.href = b.url; a.textContent = b.label || '打开链接'; a.rel = 'noopener';
     styleBtn(a, b);
+    a.style.left = b.pos.x + '%'; a.style.top = b.pos.y + 'px'; a.style.width = b.pos.w + '%';
+    a.style.flex = '';
     wrap.appendChild(a);
   });
+  wrap.style.height = maxB + 'px';
   return wrap;
 }
 fetch('data.json?t=' + Date.now()).then(r => r.json()).then(d => {

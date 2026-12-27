@@ -39,7 +39,8 @@
     box-shadow:0 14px 36px rgba(60,70,110,.13);backdrop-filter:blur(18px) saturate(1.5)}
   .card h2{font-size:20px;font-weight:750}
   .card .desc{white-space:pre-wrap;line-height:1.85;color:#5b6172;margin-top:9px;font-size:14px}
-  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .btns{position:relative;margin-top:18px}
+  .btns span{position:absolute;cursor:grab;touch-action:none;user-select:none;text-align:center;white-space:nowrap;overflow:hidden}
   .btns.center{justify-content:center}
   .btns span{padding:13px 22px;border-radius:999px;color:#fff;font-weight:650;font-size:14px;
     background:var(--primary);box-shadow:0 10px 24px rgba(52,130,255,.32)}
@@ -152,6 +153,45 @@ function styleBtn(el, b){
   el.style.fontSize = {s:'13px', m:'14px', l:'16px'}[b.size] || '14px';
   if (b.wide) { el.style.flex = '1 1 100%'; el.style.textAlign = 'center'; }
 }
+function btnH(x){ return {s:40,m:48,l:56}[x.size] || 48; }
+function ensureBtnPos(buttons){
+  let y = 0, x = 0;
+  buttons.forEach(b => {
+    if (b.pos) return;
+    const w = b.wide ? 100 : 47;
+    if (x + w > 100) { x = 0; y += 60; }
+    b.pos = { x: x, y: y, w: w };
+    x += w + 3;
+    if (b.wide) { x = 0; y += 64; }
+  });
+}
+function startBtnDrag(ev, block, bi, el, container){
+  ev.preventDefault(); ev.stopPropagation();
+  const scale = $('canvas').clientWidth / 660;
+  const btn = block.buttons[bi];
+  const sx = ev.clientX, sy = ev.clientY, ox = btn.pos.x, oy = btn.pos.y;
+  const cw = container.clientWidth;
+  let moved = false;
+  el.style.zIndex = 8;
+  function move(e){
+    const dx = (e.clientX - sx) / scale, dy = (e.clientY - sy) / scale;
+    if (Math.abs(dx) + Math.abs(dy) > 5) moved = true;
+    if (!moved) return;
+    btn.pos.x = Math.min(100 - btn.pos.w, Math.max(0, ox + dx / cw * 100));
+    btn.pos.y = Math.max(0, oy + dy);
+    el.style.left = btn.pos.x + '%';
+    el.style.top = btn.pos.y + 'px';
+    container.style.height = Math.max(container.offsetHeight, btn.pos.y + btnH(btn) + 6) + 'px';
+    fitCanvas();
+  }
+  function up(){
+    document.removeEventListener('pointermove', move);
+    document.removeEventListener('pointerup', up);
+    render();
+  }
+  document.addEventListener('pointermove', move);
+  document.addEventListener('pointerup', up);
+}
 function blockInner(b){
   const frag = document.createDocumentFragment();
   const mk = (tag, cls, text) => { const e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e; };
@@ -162,7 +202,17 @@ function blockInner(b){
   else if (b.type==='image') { const i=mk('img','block'); i.src=b.url||''; i.alt=''; frag.appendChild(i); }
   else if (b.type==='buttons' || b.type==='card') {
     const btns = mk('div','btns' + (b.type==='buttons' ? ' center' : ''));
-    (b.buttons||[]).forEach(x => { const sp=mk('span',null,x.label||'按钮'); styleBtn(sp,x); btns.appendChild(sp); });
+    ensureBtnPos(b.buttons||[]);
+    let maxB = 60;
+    (b.buttons||[]).forEach((x, bi) => {
+      const sp=mk('span',null,x.label||'按钮'); styleBtn(sp,x);
+      sp.style.left = x.pos.x + '%'; sp.style.top = x.pos.y + 'px'; sp.style.width = x.pos.w + '%';
+      sp.style.flex = ''; 
+      sp.addEventListener('pointerdown', ev => startBtnDrag(ev, b, bi, sp, btns));
+      btns.appendChild(sp);
+      maxB = Math.max(maxB, x.pos.y + btnH(x) + 6);
+    });
+    btns.style.height = maxB + 'px';
     if (b.type==='buttons') frag.appendChild(btns);
     else {
       const card = mk('section','card');
@@ -381,7 +431,8 @@ function openEditor(i){
       style: r.querySelector('.l-style').value,
       shape: r.querySelector('.l-shape').value,
       size: r.querySelector('.l-size').value,
-      wide: r.querySelector('.l-wide').checked
+      wide: r.querySelector('.l-wide').checked,
+      pos: (b.buttons && b.buttons[[...rows].indexOf(r)] || {}).pos
     }));
     render();
   };
