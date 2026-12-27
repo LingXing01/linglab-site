@@ -6,186 +6,408 @@
 <title>管理员端 · LingLab</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{font-family:-apple-system,"PingFang SC","OPPO Sans","Microsoft YaHei",sans-serif;color:#1a1d26;padding:30px 16px 110px;min-height:100vh;
-    background:radial-gradient(700px 420px at 90% -6%,rgba(125,211,252,.55),transparent 60%),
-               radial-gradient(640px 420px at -10% 6%,rgba(196,181,253,.45),transparent 55%),
-               linear-gradient(180deg,#eef3fb,#f6f8fc 45%,#eef1f7)}
-  main{max-width:680px;margin:0 auto}
-  h1{font-size:28px;font-weight:800;color:#141824}
-  .hint{color:#7a8199;font-size:13px;line-height:1.85;margin:8px 0 18px}
-  label{display:block;font-size:13px;color:#7a8199;margin:14px 0 7px;font-weight:600}
-  input,textarea,select{width:100%;padding:14px 16px;border-radius:18px;border:1px solid rgba(20,24,36,.06);
-    background:rgba(255,255,255,.85);color:#1a1d26;font-size:15px;outline:none;transition:box-shadow .15s ease,border-color .15s ease;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
-  input:focus,textarea:focus,select:focus{border-color:#2f7bff;box-shadow:0 0 0 4px rgba(47,123,255,.16)}
+  body{font-family:-apple-system,"PingFang SC","MiSans","Microsoft YaHei",sans-serif;color:#191b20;background:#eceef3;min-height:100vh}
+  /* Miuix / HyperOS 风格令牌 */
+  :root{--primary:#3482ff;--surface:rgba(255,255,255,.82);--on-surface:#191b20;--sub:#7a7f8f;--radius:28px}
+  #topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:14px 16px;
+    background:rgba(242,243,247,.78);backdrop-filter:blur(20px) saturate(1.6);border-bottom:1px solid rgba(20,22,28,.05)}
+  #topbar .ttl{font-size:19px;font-weight:800;flex:1}
+  .pill{border:0;border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;cursor:pointer;background:rgba(20,22,28,.06);color:#2b2f3a}
+  .pill.primary{background:var(--primary);color:#fff;box-shadow:0 8px 20px rgba(52,130,255,.35)}
+  .pill:active{transform:scale(.96)}
+  #status{padding:10px 18px 0;color:#92600a;font-size:13px;line-height:1.7;text-align:center;min-height:20px}
+  /* 画布 */
+  #stage{max-width:660px;margin:14px auto 120px;padding:0 14px}
+  #canvas{position:relative;border-radius:34px;overflow:hidden;box-shadow:0 24px 60px rgba(60,70,110,.22);background:#f2f3f7}
+  #bg{position:absolute;inset:0;background-size:cover;background-position:center}
+  #page{position:relative;padding:40px 18px 34px}
+  #page h1{font-size:clamp(28px,7vw,38px);font-weight:800;text-align:center;outline:none;border-radius:14px;padding:4px}
+  #page h1:focus{background:rgba(52,130,255,.10)}
+  .blk{position:relative;border-radius:22px;cursor:pointer}
+  .blk.selected{outline:2.5px solid var(--primary);outline-offset:3px}
+  .blk .handle{position:absolute;top:-14px;left:50%;transform:translateX(-50%);z-index:5;display:none;
+    background:var(--primary);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:5px 14px;cursor:grab;touch-action:none;user-select:none;box-shadow:0 6px 16px rgba(52,130,255,.4)}
+  .blk.selected .handle{display:block}
+  .notice{margin:16px auto 4px;max-width:560px;text-align:center;color:#7a5200;background:rgba(255,197,66,.22);
+    border-radius:20px;padding:13px 18px;line-height:1.8;white-space:pre-wrap;font-size:14px;backdrop-filter:blur(14px)}
+  .heading{font-size:20px;font-weight:750;margin:26px 4px 10px}
+  .text{line-height:1.95;color:#454b5c;white-space:pre-wrap;margin:12px 4px;font-size:15px}
+  .card{background:rgba(255,255,255,.78);border-radius:28px;padding:24px;margin-top:16px;
+    box-shadow:0 14px 36px rgba(60,70,110,.13);backdrop-filter:blur(18px) saturate(1.5)}
+  .card h2{font-size:20px;font-weight:750}
+  .card .desc{white-space:pre-wrap;line-height:1.85;color:#5b6172;margin-top:9px;font-size:14px}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .btns.center{justify-content:center}
+  .btns span{padding:13px 22px;border-radius:999px;color:#fff;font-weight:650;font-size:14px;
+    background:var(--primary);box-shadow:0 10px 24px rgba(52,130,255,.32)}
+  img.block{width:100%;border-radius:28px;margin-top:16px;display:block}
+  .divider{border-top:1px solid rgba(20,22,28,.10);margin:26px 0}
+  .empty{text-align:center;color:#9aa0b0;padding:44px 0;line-height:2}
+  /* 底部工具栏 */
+  #toolbar{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:40;display:flex;gap:8px;
+    background:rgba(255,255,255,.86);backdrop-filter:blur(22px) saturate(1.7);border-radius:999px;padding:8px;
+    box-shadow:0 18px 44px rgba(60,70,110,.26)}
+  #toolbar button{border:0;background:transparent;font-size:14px;font-weight:700;color:#2b2f3a;border-radius:999px;padding:11px 18px;cursor:pointer}
+  #toolbar button:active{background:rgba(52,130,255,.14)}
+  #toolbar .pub{background:var(--primary);color:#fff}
+  /* 底部弹窗 */
+  #mask{position:fixed;inset:0;background:rgba(16,18,26,.38);z-index:50;display:none}
+  #sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;background:#f7f8fb;border-radius:30px 30px 0 0;
+    padding:14px 20px 30px;max-height:82vh;overflow:auto;transform:translateY(105%);transition:transform .28s cubic-bezier(.32,.72,.24,1)}
+  #sheet.open{transform:none}
+  #sheet .grab{width:44px;height:5px;border-radius:99px;background:rgba(20,22,28,.16);margin:0 auto 14px}
+  #sheet h3{font-size:18px;font-weight:800;margin-bottom:6px}
+  label{display:block;font-size:13px;color:var(--sub);margin:14px 0 7px;font-weight:600}
+  input,textarea,select{width:100%;padding:14px 16px;border-radius:18px;border:1px solid rgba(20,22,28,.06);
+    background:#fff;color:#191b20;font-size:15px;outline:none}
+  input:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(52,130,255,.16)}
   textarea{min-height:84px;resize:vertical;line-height:1.7}
-  .block{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.85);border-radius:28px;
-    padding:18px;margin-top:18px;box-shadow:0 16px 38px rgba(80,100,160,.14);backdrop-filter:blur(16px) saturate(1.4)}
-  .block-head{display:flex;gap:8px;align-items:center}
-  .block-head select{flex:1;font-weight:650;border-radius:999px;padding:12px 16px}
-  .icon{width:44px;height:44px;border-radius:50%;background:rgba(20,24,36,.05);color:#3c4358;border:0;
-    font-size:16px;cursor:pointer;flex:none}
-  .icon:active{transform:scale(.93)}
   .linkrow{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:10px}
-  button{border:0;border-radius:999px;padding:13px 22px;font-weight:700;font-size:15px;cursor:pointer}
-  .primary{background:linear-gradient(135deg,#2f7bff,#00b578);color:#fff;width:100%;margin-top:22px;padding:17px;
-    box-shadow:0 14px 30px rgba(47,123,255,.32);font-size:16px}
-  .primary:active{transform:scale(.985)}
-  .ghost{background:rgba(255,255,255,.85);color:#2f7bff;margin-top:16px;box-shadow:0 8px 20px rgba(80,100,160,.12)}
-  #authbox{display:flex;gap:10px;flex-wrap:wrap}
-  #authbox .primary{margin-top:0;flex:1}
-  #authbox .ghost{margin-top:0}
-  #status{margin-top:18px;line-height:1.85;color:#92600a;white-space:pre-wrap;font-size:14px;text-align:center}
+  .menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .menu button{border:0;background:#fff;border-radius:22px;padding:20px 12px;font-size:15px;font-weight:700;color:#2b2f3a;
+    box-shadow:0 8px 22px rgba(60,70,110,.10);cursor:pointer}
+  .menu button:active{transform:scale(.97)}
+  .swatches{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+  .sw{width:64px;height:64px;border-radius:20px;cursor:pointer;border:3px solid transparent;box-shadow:0 8px 20px rgba(60,70,110,.16)}
+  .sw.on{border-color:var(--primary)}
+  .sheetbtns{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+  .sheetbtns .pill{flex:1;padding:14px}
+  .danger{background:rgba(255,59,48,.10);color:#d92d20}
 </style>
 </head>
 <body>
-<main>
-  <h1>管理员端</h1>
-  <p class="hint">改组件、加按钮、调顺序，点「发布更新」后 1–2 分钟，别人打开网页就是新版。用你的 GitHub 账号登录，任何设备都能进。</p>
+<div id="topbar">
+  <div class="ttl">管理员端</div>
+  <button class="pill" id="logout" style="display:none">退出</button>
+  <button class="pill primary" id="login">用 GitHub 登录</button>
+</div>
+<div id="status"></div>
 
-  <div id="authbox">
-    <button class="primary" id="login" style="margin-top:0">用 GitHub 登录</button>
-    <button class="ghost" id="load" style="display:none">加载现有页面</button>
-    <button class="ghost" id="logout" style="display:none">退出登录</button>
+<div id="stage">
+  <div id="canvas">
+    <div id="bg"></div>
+    <div id="page">
+      <h1 id="title" contenteditable="true" spellcheck="false">凌星工具菜单</h1>
+      <div id="blocks"></div>
+    </div>
   </div>
+</div>
 
-  <label>页面大标题</label>
-  <input id="title">
-  <div id="blocks"></div>
-  <button class="ghost" id="add">＋ 添加组件</button>
-  <button class="primary" id="publish">发布更新</button>
-  <div id="status"></div>
-</main>
+<div id="toolbar">
+  <button id="tb-add">＋ 组件</button>
+  <button id="tb-bg">底图</button>
+  <button class="pub" id="tb-publish">发布</button>
+</div>
+
+<div id="mask"></div>
+<div id="sheet"><div class="grab"></div><div id="sheet-body"></div></div>
+
 <script>
-const WORKER='https://linglab-admin.lingxing523.workers.dev';
-const $=id=>document.getElementById(id);
-const TYPES={notice:'公告',heading:'小标题',text:'文本段落',card:'卡片（标题+说明+按钮）',buttons:'按钮组',image:'图片',divider:'分割线'};
+const WORKER = 'https://linglab-admin.lingxing523.workers.dev';
+const $ = id => document.getElementById(id);
+const PRESETS = {
+  aurora: 'radial-gradient(700px 420px at 90% -6%,rgba(125,211,252,.65),transparent 60%),radial-gradient(640px 420px at -10% 6%,rgba(196,181,253,.55),transparent 55%),linear-gradient(180deg,#eef3fb,#f6f8fc 45%,#eef1f7)',
+  sunset: 'radial-gradient(700px 440px at 85% -8%,rgba(251,146,60,.55),transparent 60%),radial-gradient(640px 420px at -10% 10%,rgba(244,114,182,.45),transparent 55%),linear-gradient(180deg,#fdf1e7,#fdf6f0 50%,#f7ecec)',
+  ocean: 'radial-gradient(720px 440px at 90% -8%,rgba(45,212,191,.5),transparent 60%),radial-gradient(640px 420px at -10% 8%,rgba(56,189,248,.5),transparent 55%),linear-gradient(180deg,#e8f6f5,#f2f9f8 50%,#e9f2f4)',
+  graphite: 'radial-gradient(700px 420px at 85% -8%,rgba(148,163,184,.45),transparent 60%),linear-gradient(180deg,#eceef2,#f4f5f7 50%,#e8eaef)',
+  night: 'radial-gradient(720px 440px at 85% -8%,rgba(99,102,241,.55),transparent 60%),radial-gradient(640px 420px at -10% 10%,rgba(14,165,233,.4),transparent 55%),linear-gradient(180deg,#141a30,#0d1226 55%,#0a0e20)'
+};
+const NAMES = {notice:'公告',heading:'小标题',text:'文本',card:'卡片',buttons:'按钮组',image:'图片',divider:'分割线'};
+let data = { title:'凌星工具菜单', background:{preset:'aurora',image:''}, blocks:[] };
+let selected = -1;
+let loggedIn = false;
 
-function status(t){$('status').textContent=t;}
-
-
-function linkRow(l){
-  const r=document.createElement('div');r.className='linkrow';
-  r.innerHTML='<input class="l-label" placeholder="按钮文字"><input class="l-url" placeholder="https:// 跳转链接">';
-  r.querySelector('.l-label').value=(l&&l.label)||'';
-  r.querySelector('.l-url').value=(l&&l.url)||'';
-  return r;
+function status(t){ $('status').textContent = t || ''; }
+function applyBg(){
+  const bg = data.background || {};
+  $('bg').style.background = bg.image
+    ? 'linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,.35)),url("' + bg.image + '") center/cover no-repeat'
+    : (PRESETS[bg.preset] || PRESETS.aurora);
+  $('page').style.color = (bg.preset === 'night' && !bg.image) ? '#eef2ff' : '';
 }
 
-function blockEl(b){
-  b=b||{type:'card',title:'',desc:'',buttons:[{label:'直链下载',url:''}]};
-  const el=document.createElement('section');el.className='block';
-  el.innerHTML=`
-    <div class="block-head">
-      <select class="f-type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
-      <button class="icon up" type="button" title="上移">↑</button>
-      <button class="icon down" type="button" title="下移">↓</button>
-      <button class="icon del" type="button" title="删除">✕</button>
-    </div>
-    <div class="fields"></div>`;
-  const sel=el.querySelector('.f-type');sel.value=b.type||'text';
-  const fields=el.querySelector('.fields');
-
-  function render(data){
-    const t=sel.value;fields.innerHTML='';
-    if(['notice','heading','text'].includes(t)){
-      fields.innerHTML='<label>文字内容</label><textarea class="f-text"></textarea>';
-      fields.querySelector('.f-text').value=(data&&data.text)||'';
-    }else if(t==='card'){
-      fields.innerHTML='<label>卡片标题</label><input class="f-title"><label>说明（版本/大小/日志，可换行）</label><textarea class="f-desc"></textarea><label>按钮（文字 + 跳转链接）</label><div class="links"></div><button class="ghost addlink" type="button">＋ 添加按钮</button>';
-      fields.querySelector('.f-title').value=(data&&data.title)||'';
-      fields.querySelector('.f-desc').value=(data&&data.desc)||'';
-      const links=fields.querySelector('.links');
-      ((data&&data.buttons&&data.buttons.length)?data.buttons:[{label:'直链下载',url:''}]).forEach(l=>links.appendChild(linkRow(l)));
-      fields.querySelector('.addlink').onclick=()=>links.appendChild(linkRow());
-    }else if(t==='buttons'){
-      fields.innerHTML='<label>按钮（文字 + 跳转链接）</label><div class="links"></div><button class="ghost addlink" type="button">＋ 添加按钮</button>';
-      const links=fields.querySelector('.links');
-      ((data&&data.buttons&&data.buttons.length)?data.buttons:[{label:'',url:''}]).forEach(l=>links.appendChild(linkRow(l)));
-      fields.querySelector('.addlink').onclick=()=>links.appendChild(linkRow());
-    }else if(t==='image'){
-      fields.innerHTML='<label>图片链接</label><input class="f-url" placeholder="https://...">';
-      fields.querySelector('.f-url').value=(data&&data.url)||'';
+function blockInner(b){
+  const frag = document.createDocumentFragment();
+  const mk = (tag, cls, text) => { const e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e; };
+  if (b.type==='notice') frag.appendChild(mk('div','notice',b.text||'公告内容'));
+  else if (b.type==='heading') frag.appendChild(mk('div','heading',b.text||'小标题'));
+  else if (b.type==='text') frag.appendChild(mk('div','text',b.text||'文本内容'));
+  else if (b.type==='divider') frag.appendChild(mk('div','divider'));
+  else if (b.type==='image') { const i=mk('img','block'); i.src=b.url||''; i.alt=''; frag.appendChild(i); }
+  else if (b.type==='buttons' || b.type==='card') {
+    const btns = mk('div','btns' + (b.type==='buttons' ? ' center' : ''));
+    (b.buttons||[]).forEach(x => btns.appendChild(mk('span',null,x.label||'按钮')));
+    if (b.type==='buttons') frag.appendChild(btns);
+    else {
+      const card = mk('section','card');
+      card.append(mk('h2',null,b.title||'卡片标题'), mk('div','desc',b.desc||''), btns);
+      frag.appendChild(card);
     }
   }
-  render(b);
-  sel.onchange=()=>render(null);
-  el.querySelector('.del').onclick=()=>el.remove();
-  el.querySelector('.up').onclick=()=>{const p=el.previousElementSibling;if(p)p.before(el);};
-  el.querySelector('.down').onclick=()=>{const n=el.nextElementSibling;if(n)n.after(el);};
-  el._collect=()=>{
-    const t=sel.value;
-    if(['notice','heading','text'].includes(t))return{type:t,text:fields.querySelector('.f-text').value.trim()};
-    if(t==='card')return{type:t,title:fields.querySelector('.f-title').value.trim(),desc:fields.querySelector('.f-desc').value.trim(),
-      buttons:[...fields.querySelectorAll('.linkrow')].map(r=>({label:r.querySelector('.l-label').value.trim(),url:r.querySelector('.l-url').value.trim()})).filter(x=>x.url)};
-    if(t==='buttons')return{type:t,buttons:[...fields.querySelectorAll('.linkrow')].map(r=>({label:r.querySelector('.l-label').value.trim(),url:r.querySelector('.l-url').value.trim()})).filter(x=>x.url)};
-    if(t==='image')return{type:t,url:fields.querySelector('.f-url').value.trim()};
-    return{type:'divider'};
-  };
-  return el;
+  return frag;
 }
 
-function collect(){
-  return{title:$('title').value.trim()||'LingLab',
-    blocks:[...document.querySelectorAll('.block')].map(el=>el._collect())
-      .filter(b=>b.type==='divider'||b.text||b.title||b.url||(b.buttons&&b.buttons.length))};
-}
-
-$('add').onclick=()=>$('blocks').appendChild(blockEl());
-fetch(WORKER+'/api/me',{credentials:'include'}).then(r=>r.json()).then(j=>{
-  if(j.loggedIn){
-    $('login').style.display='none';
-    $('load').style.display='';
-    $('logout').style.display='';
-    status('已登录：'+j.user+'，正在加载现有页面…');
-    loadData();
-  }else{
-    status('点「用 GitHub 登录」后就能编辑发布。');
+function render(){
+  $('title').textContent = data.title || '';
+  applyBg();
+  const box = $('blocks');
+  box.innerHTML = '';
+  if (!data.blocks.length) {
+    const e = document.createElement('div');
+    e.className = 'empty';
+    e.textContent = '还没有组件，点下面「＋ 组件」添加';
+    box.appendChild(e);
   }
-}).catch(()=>status('连不上登录服务器，检查网络后刷新。'));
-
-$('login').onclick=()=>{location.href=WORKER+'/login';};
-$('logout').onclick=()=>{location.href=WORKER+'/logout';};
-
-async function loadData(){
-  status('加载中…');
-  try{
-    const r=await fetch(WORKER+'/api/data',{credentials:'include'});
-    if(r.status===401){status('还没登录，点上面「用 GitHub 登录」。');return;}
-    if(!r.ok)throw new Error('服务器返回 '+r.status);
-    const j=await r.json();
-    if(!j.data){status('还没有发布内容，填好点发布会自动创建。');return;}
-    $('title').value=j.data.title||'';
-    $('blocks').innerHTML='';
-    (j.data.blocks||[]).forEach(b=>$('blocks').appendChild(blockEl(b)));
-    status('加载成功，改完点「发布更新」。');
-  }catch(e){status('加载失败：'+e.message);}
+  data.blocks.forEach((b, i) => {
+    const el = document.createElement('div');
+    el.className = 'blk' + (i === selected ? ' selected' : '');
+    const handle = document.createElement('div');
+    handle.className = 'handle';
+    handle.textContent = '⠿ ' + (NAMES[b.type] || b.type) + ' · 按住拖动';
+    el.appendChild(handle);
+    el.appendChild(blockInner(b));
+    el.addEventListener('click', ev => {
+      if (ev.target === handle) return;
+      select(i);
+      openEditor(i);
+    });
+    handle.addEventListener('pointerdown', ev => startDrag(ev, i, el));
+    box.appendChild(el);
+  });
 }
-$('load').onclick=loadData;
 
-$('publish').onclick=async()=>{
-  status('发布中…');
-  try{
-    const r=await fetch(WORKER+'/api/data',{method:'PUT',credentials:'include',
-      headers:{'Content-Type':'application/json'},body:JSON.stringify({data:collect()})});
-    if(r.status===401){status('登录已过期，重新点「用 GitHub 登录」。');return;}
-    if(!r.ok)throw new Error('服务器返回 '+r.status);
-    status('发布成功 ✅ 1–2 分钟后别人打开网页就是新版。');
-  }catch(e){status('发布失败：'+e.message);}
+function select(i){ selected = i; render(); }
+
+/* 拖动排序 */
+function startDrag(ev, i, el){
+  ev.preventDefault();
+  const box = $('blocks');
+  const items = [...box.children];
+  const startY = ev.clientY;
+  const rects = items.map(x => x.getBoundingClientRect());
+  el.style.zIndex = 10; el.style.position = 'relative';
+  function move(e){
+    const dy = e.clientY - startY;
+    el.style.transform = `translateY(${dy}px) scale(1.02)`;
+    el.style.opacity = '.92';
+    const mid = rects[i].top + rects[i].height/2 + dy;
+    let target = i;
+    rects.forEach((r, j) => { if (j !== i && mid > r.top && mid < r.bottom) target = j; });
+    items.forEach((x, j) => {
+      if (j === i) return;
+      let shift = 0;
+      if (i < target && j > i && j <= target) shift = -(rects[i].height + 0);
+      if (i > target && j < i && j >= target) shift = (rects[i].height + 0);
+      x.style.transform = shift ? `translateY(${shift}px)` : '';
+      x.style.transition = 'transform .18s ease';
+    });
+    el._target = target;
+  }
+  function up(){
+    document.removeEventListener('pointermove', move);
+    document.removeEventListener('pointerup', up);
+    const target = el._target ?? i;
+    const [moved] = data.blocks.splice(i, 1);
+    data.blocks.splice(target, 0, moved);
+    selected = target;
+    render();
+  }
+  document.addEventListener('pointermove', move);
+  document.addEventListener('pointerup', up);
+}
+
+/* 底部弹窗 */
+function openSheet(html){
+  $('sheet-body').innerHTML = html;
+  $('mask').style.display = 'block';
+  requestAnimationFrame(() => $('sheet').classList.add('open'));
+}
+function closeSheet(){
+  $('sheet').classList.remove('open');
+  $('mask').style.display = 'none';
+}
+$('mask').onclick = closeSheet;
+
+function linkRows(buttons){
+  return (buttons && buttons.length ? buttons : [{label:'直链下载',url:''}])
+    .map(b => `<div class="linkrow"><input class="l-label" placeholder="按钮文字" value="${(b.label||'').replace(/"/g,'&quot;')}"><input class="l-url" placeholder="https:// 跳转链接" value="${(b.url||'').replace(/"/g,'&quot;')}"></div>`).join('');
+}
+
+function openEditor(i){
+  const b = data.blocks[i];
+  let fields = '';
+  if (['notice','heading','text'].includes(b.type))
+    fields = `<label>文字内容</label><textarea id="f-text">${b.text||''}</textarea>`;
+  else if (b.type === 'card')
+    fields = `<label>卡片标题</label><input id="f-title" value="${(b.title||'').replace(/"/g,'&quot;')}">
+      <label>说明（版本/大小/日志，可换行）</label><textarea id="f-desc">${b.desc||''}</textarea>
+      <label>按钮（文字 + 跳转链接）</label><div id="f-links">${linkRows(b.buttons)}</div>
+      <button class="pill" id="f-addlink" style="margin-top:12px">＋ 添加按钮</button>`;
+  else if (b.type === 'buttons')
+    fields = `<label>按钮（文字 + 跳转链接）</label><div id="f-links">${linkRows(b.buttons)}</div>
+      <button class="pill" id="f-addlink" style="margin-top:12px">＋ 添加按钮</button>`;
+  else if (b.type === 'image')
+    fields = `<label>图片链接</label><input id="f-url" value="${(b.url||'').replace(/"/g,'&quot;')}" placeholder="https://...">
+      <label>或从手机上传</label><input type="file" id="f-file" accept="image/*">`;
+  openSheet(`<h3>编辑${NAMES[b.type]||''}</h3>${fields}
+    <div class="sheetbtns">
+      <button class="pill" id="f-up">上移</button>
+      <button class="pill" id="f-down">下移</button>
+      <button class="pill" id="f-copy">复制</button>
+      <button class="pill danger" id="f-del">删除</button>
+    </div>
+    <div class="sheetbtns"><button class="pill primary" id="f-done">完成</button></div>`);
+
+  const sync = () => {
+    if ($('f-text')) b.text = $('f-text').value;
+    if ($('f-title')) b.title = $('f-title').value;
+    if ($('f-desc')) b.desc = $('f-desc').value;
+    if ($('f-url')) b.url = $('f-url').value.trim();
+    const rows = document.querySelectorAll('#f-links .linkrow');
+    if (rows.length) b.buttons = [...rows].map(r => ({
+      label: r.querySelector('.l-label').value.trim(),
+      url: r.querySelector('.l-url').value.trim()
+    }));
+    render();
+  };
+  $('sheet-body').addEventListener('input', sync);
+  const addlink = $('f-addlink');
+  if (addlink) addlink.onclick = () => {
+    const d = document.createElement('div');
+    d.innerHTML = linkRows([{label:'',url:''}]);
+    $('f-links').appendChild(d.firstChild);
+  };
+  const file = $('f-file');
+  if (file) file.onchange = async () => {
+    const url = await uploadImage(file.files[0]);
+    if (url) { b.url = url; $('f-url').value = url; render(); }
+  };
+  $('f-up').onclick = () => { if (i>0){ [data.blocks[i-1],data.blocks[i]]=[data.blocks[i],data.blocks[i-1]]; selected=i-1; render(); openEditor(selected);} };
+  $('f-down').onclick = () => { if (i<data.blocks.length-1){ [data.blocks[i+1],data.blocks[i]]=[data.blocks[i],data.blocks[i+1]]; selected=i+1; render(); openEditor(selected);} };
+  $('f-copy').onclick = () => { data.blocks.splice(i+1,0,JSON.parse(JSON.stringify(b))); selected=i+1; render(); closeSheet(); };
+  $('f-del').onclick = () => { data.blocks.splice(i,1); selected=-1; render(); closeSheet(); };
+  $('f-done').onclick = () => { sync(); closeSheet(); };
+}
+
+async function uploadImage(file){
+  if (!file) return null;
+  if (!loggedIn) { status('先登录再上传图片'); return null; }
+  status('图片上传中…');
+  try {
+    const buf = await file.arrayBuffer();
+    const bytes = new Uint8Array(buf);
+    let bin = '';
+    for (let k = 0; k < bytes.length; k += 32768)
+      bin += String.fromCharCode(...bytes.subarray(k, k + 32768));
+    const r = await fetch(WORKER + '/api/upload', {
+      method: 'POST', credentials: 'include',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ name: file.name, content: btoa(bin) })
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || ('服务器 ' + r.status));
+    status('图片已上传，发布后生效');
+    return j.url;
+  } catch (e) { status('上传失败：' + e.message); return null; }
+}
+
+/* 添加组件 */
+$('tb-add').onclick = () => {
+  openSheet(`<h3>添加组件</h3><div class="menu">
+    ${Object.entries(NAMES).map(([k,v]) => `<button data-type="${k}">${v}</button>`).join('')}
+  </div>`);
+  document.querySelectorAll('.menu button').forEach(btn => btn.onclick = () => {
+    const t = btn.dataset.type;
+    const tpl = {
+      notice:{type:t,text:'公告内容'}, heading:{type:t,text:'小标题'}, text:{type:t,text:'文本内容'},
+      card:{type:t,title:'新卡片',desc:'说明文字',buttons:[{label:'直链下载',url:''}]},
+      buttons:{type:t,buttons:[{label:'按钮',url:''}]}, image:{type:t,url:''}, divider:{type:t}
+    }[t];
+    const at = selected >= 0 ? selected + 1 : data.blocks.length;
+    data.blocks.splice(at, 0, tpl);
+    selected = at;
+    render();
+    openEditor(at);
+  });
 };
 
-$('blocks').appendChild(blockEl());
-fetch(WORKER+'/api/me',{credentials:'include'}).then(r=>r.json()).then(j=>{
-  if(j.loggedIn){
-    $('login').style.display='none';
-    $('load').style.display='';
-    $('logout').style.display='';
-    status('已登录：'+j.user+'，正在加载现有页面…');
+/* 底图 */
+$('tb-bg').onclick = () => {
+  const cur = (data.background || {}).preset || 'aurora';
+  openSheet(`<h3>页面底图</h3>
+    <label>预设底图</label>
+    <div class="swatches">${Object.entries(PRESETS).map(([k,v]) =>
+      `<div class="sw ${k===cur && !(data.background||{}).image ? 'on':''}" data-preset="${k}" style="background:${v}"></div>`).join('')}
+    </div>
+    <label>自定义底图链接</label>
+    <input id="bg-url" placeholder="https://... 图片链接" value="${((data.background||{}).image||'').replace(/"/g,'&quot;')}">
+    <label>或从手机上传底图</label>
+    <input type="file" id="bg-file" accept="image/*">
+    <div class="sheetbtns"><button class="pill primary" id="bg-done">完成</button></div>`);
+  document.querySelectorAll('.sw').forEach(sw => sw.onclick = () => {
+    data.background = { preset: sw.dataset.preset, image: '' };
+    render(); $('tb-bg').onclick();
+  });
+  $('bg-url').addEventListener('input', e => {
+    data.background = { preset: cur, image: e.target.value.trim() };
+    render();
+  });
+  $('bg-file').onchange = async e => {
+    const url = await uploadImage(e.target.files[0]);
+    if (url) { data.background = { preset: cur, image: url }; render(); $('tb-bg').onclick(); }
+  };
+  $('bg-done').onclick = closeSheet;
+};
+
+/* 标题直接改 */
+$('title').addEventListener('input', e => { data.title = e.target.textContent.trim(); });
+
+/* 登录 / 加载 / 发布 */
+$('login').onclick = () => location.href = WORKER + '/login';
+$('logout').onclick = () => location.href = WORKER + '/logout';
+
+async function loadData(){
+  try {
+    const r = await fetch(WORKER + '/api/data', { credentials: 'include' });
+    if (!r.ok) return;
+    const j = await r.json();
+    if (j.data) { data = j.data; if (!data.background) data.background = {preset:'aurora',image:''}; }
+    selected = -1;
+    render();
+    status('已加载现有页面，点组件就能改，改完点「发布」');
+  } catch {}
+}
+
+$('tb-publish').onclick = async () => {
+  if (!loggedIn) { status('先点右上角「用 GitHub 登录」'); return; }
+  data.title = $('title').textContent.trim() || 'LingLab';
+  status('发布中…');
+  try {
+    const r = await fetch(WORKER + '/api/data', {
+      method: 'PUT', credentials: 'include',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ data })
+    });
+    if (r.status === 401) { status('登录已过期，重新登录一下'); return; }
+    if (!r.ok) throw new Error('服务器 ' + r.status);
+    status('发布成功 ✅ 1–2 分钟后别人打开就是新版');
+  } catch (e) { status('发布失败：' + e.message); }
+};
+
+render();
+fetch(WORKER + '/api/me', { credentials: 'include' }).then(r => r.json()).then(j => {
+  loggedIn = !!j.loggedIn;
+  if (loggedIn) {
+    $('login').style.display = 'none';
+    $('logout').style.display = '';
     loadData();
-  }else{
-    status('点「用 GitHub 登录」后就能编辑发布。');
+  } else {
+    status('预览模式：点右上角登录后可发布');
+    fetch('data.json?t=' + Date.now()).then(r => r.json()).then(d => {
+      data = d; if (!data.background) data.background = {preset:'aurora',image:''}; render();
+    }).catch(()=>{});
   }
-}).catch(()=>status('连不上登录服务器，检查网络后刷新。'));
+}).catch(() => status('连不上登录服务器，检查网络后刷新'));
 </script>
 </body>
 </html>
