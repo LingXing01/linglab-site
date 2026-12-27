@@ -130,9 +130,14 @@
     background:var(--primary);color:#fff;font-size:15px;font-style:normal;line-height:28px;text-align:center;
     cursor:nwse-resize;touch-action:none;z-index:7;box-shadow:0 6px 16px rgba(52,130,255,.45)}
   #navframe{position:absolute;z-index:6;border:2px solid var(--primary);border-radius:999px;pointer-events:none;display:none}
-  #navframe .nf-resize{position:absolute;right:-13px;bottom:-13px;width:28px;height:28px;border-radius:50%;
-    background:var(--primary);color:#fff;font-size:15px;line-height:28px;text-align:center;cursor:nwse-resize;
+  #navframe .nf-resize{position:absolute;right:-20px;bottom:-20px;width:48px;height:48px;border-radius:50%;
+    background:var(--primary);color:#fff;font-size:20px;line-height:48px;z-index:20;text-align:center;cursor:nwse-resize;
     touch-action:none;pointer-events:auto;box-shadow:0 6px 16px rgba(52,130,255,.45)}
+  body.nav-dragging .glass-pill, body.nav-dragging [class*="glass-drop"]{display:none !important}
+  body.preview #navframe, body.preview .blk .handle, body.preview .blk .resize,
+  body.preview .bres{display:none !important}
+  body.preview .blk{outline:none !important}
+  body.preview #bottomnav{cursor:pointer}
 </style>
 </head>
 <body data-glass-source="#bg">
@@ -144,6 +149,7 @@
 </filter></defs></svg>
 <div id="topbar">
   <div class="ttl">管理员端</div>
+  <button class="pill" id="mode-toggle">预览模式</button>
   <button class="pill" id="logout" style="display:none">退出</button>
   <button class="pill primary" id="login">用 GitHub 登录</button>
 </div>
@@ -155,9 +161,9 @@
     <div id="page">
       <h1 id="title" contenteditable="true" spellcheck="false">凌星工具菜单</h1>
       <div id="blocks"></div>
+      <div id="navframe"><i class="nf-resize">⤡</i></div>
+      <nav id="bottomnav" style="display:none"></nav>
     </div>
-    <div id="navframe"><i class="nf-resize">⤡</i></div>
-    <nav id="bottomnav" style="display:none"></nav>
   </div>
 </div>
 
@@ -309,7 +315,7 @@ function blockInner(b){
   return frag;
 }
 
-const EST_H = {notice:76,heading:56,text:86,card:240,buttons:76,image:320,divider:36};
+const EST_H = {notice:84,heading:60,text:110,card:360,buttons:150,image:340,divider:40};
 function ensurePos(){
   let y = 8;
   data.blocks.forEach(b => {
@@ -323,7 +329,7 @@ function fitCanvas(){
     const b = data.blocks[i];
     if (b && b.pos) maxY = Math.max(maxY, b.pos.y + el.offsetHeight + 30);
   });
-  const pageH = Math.max(118 + maxY + 96, 1150);
+  const pageH = Math.max(118 + maxY + 160, 1280);
   $('blocks').style.height = maxY + 'px';
   $('page').style.height = pageH + 'px';
   $('page').style.transform = `scale(${scale})`;
@@ -430,30 +436,30 @@ const NAV_ICONS = {
 const ICON_ALIAS = {'⌂':'home','⬇':'download','💬':'chat','⚙':'settings','★':'star','●':'star'};
 function navIcon(name){ return NAV_ICONS[name] || NAV_ICONS[ICON_ALIAS[name]] || NAV_ICONS.star; }
 
+function ensureNavPos(n){
+  if (!n.pos) {
+    // migrate old position/posXY/length into unified block-like pos {x:%, y:px, w:%}
+    const w = Math.min(96, Math.max(40, n.length || 92));
+    let x = (100 - w) / 2, y = 1090;
+    if (n.position === 'custom' && n.posXY) { x = Math.min(100 - w, Math.max(0, n.posXY.x - w / 2)); y = n.posXY.y; }
+    if (n.position === 'top') y = 90;
+    if (n.position === 'left') { x = 2; y = 420; }
+    if (n.position === 'right') { x = 100 - w - 2; y = 420; }
+    n.pos = { x: x, y: y, w: w };
+  }
+  return n.pos;
+}
 function applyNavStyle(nav, n){
   const vertical = n.orientation === 'vertical';
+  const p = ensureNavPos(n);
   nav.style.flexDirection = vertical ? 'column' : 'row';
-  const len = n.length || 100;
-  nav.style.width = vertical ? 'auto' : ('min(' + len + '%, calc(100% - 28px))');
-  nav.style.height = vertical ? ('min(' + len + '%, calc(100% - 28px))') : 'auto';
-  nav.style.justifyContent = 'space-around';
-  const pos = n.position || 'bottom';
-  if (pos === 'custom' && n.posXY) {
-    nav.style.left = n.posXY.x + '%'; nav.style.top = n.posXY.y + 'px';
-    nav.style.bottom = nav.style.right = 'auto'; nav.style.transform = 'translateX(-50%)';
-    nav.querySelectorAll('a').forEach(a => {
-      a.style.minWidth = vertical ? '56px' : '0'; a.style.flex = vertical ? 'none' : '1';
-      const ic = a.querySelector('.ic'), tx = a.children[1];
-      if (tx) tx.style.display = n.showLabel === false ? 'none' : '';
-    });
-    return;
-  }
-  nav.style.top = nav.style.bottom = nav.style.left = nav.style.right = 'auto';
+  nav.style.left = p.x + '%';
+  nav.style.top = p.y + 'px';
+  nav.style.bottom = nav.style.right = 'auto';
   nav.style.transform = 'none';
-  if (pos === 'bottom') { nav.style.bottom = '16px'; nav.style.left = '50%'; nav.style.transform = 'translateX(-50%)'; }
-  if (pos === 'top') { nav.style.top = '16px'; nav.style.left = '50%'; nav.style.transform = 'translateX(-50%)'; }
-  if (pos === 'left') { nav.style.left = '14px'; nav.style.top = '50%'; nav.style.transform = 'translateY(-50%)'; }
-  if (pos === 'right') { nav.style.right = '14px'; nav.style.top = '50%'; nav.style.transform = 'translateY(-50%)'; }
+  nav.style.width = vertical ? 'auto' : p.w + '%';
+  nav.style.height = vertical ? ((n.length || 60) + '%') : 'auto';
+  nav.style.justifyContent = 'space-around';
   nav.querySelectorAll('a').forEach(a => {
     a.style.minWidth = vertical ? '56px' : '0';
     a.style.flex = vertical ? 'none' : '1';
@@ -478,59 +484,47 @@ function positionGrip(nav, n){
   const nf = $('navframe').querySelector('.nf-resize');
   nf.onpointerdown = ev => {
     ev.preventDefault(); ev.stopPropagation();
+    document.body.classList.add('nav-dragging');
     const scale = $('canvas').clientWidth / 660;
-    const sx = ev.clientX, startLen = n.length || 92;
+    const sx = ev.clientX, sy = ev.clientY, startW = ensureNavPos(n).w, startIcon = n.iconSize || 21;
     function move(e){
-      n.length = Math.min(100, Math.max(40, startLen + (e.clientX - sx) / scale / 660 * 100 * 2));
+      const pp = ensureNavPos(n);
+      pp.w = Math.min(100, Math.max(30, startW + (e.clientX - sx) / scale / 660 * 100));
+      if (pp.x + pp.w > 100) pp.x = 100 - pp.w;
+      n.iconSize = Math.min(36, Math.max(14, Math.round(startIcon + (e.clientY - sy) / scale / 3)));
       applyNavStyle(nav, n);
       syncNavFrame(nav);
     }
-    function up(){ document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); syncNavFrame(nav); }
+    function up(){ document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.body.classList.remove('nav-dragging'); syncNavFrame(nav); }
     document.addEventListener('pointermove', move);
     document.addEventListener('pointerup', up);
   };
-  if (!nav.querySelector('.nav-resize')) {
-    const rz = document.createElement('i');
-    rz.className = 'nav-resize'; rz.textContent = '⤡';
-    nav.appendChild(rz);
-    rz.addEventListener('pointerdown', ev => {
-      ev.preventDefault(); ev.stopPropagation();
-      const scale = $('canvas').clientWidth / 660;
-      const sx = ev.clientX, startLen = n.length || 92;
-      function move(e){
-        n.length = Math.min(100, Math.max(40, startLen + (e.clientX - sx) / scale / 660 * 100 * 2));
-        applyNavStyle(nav, n);
-      }
-      function up(){ document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); }
-      document.addEventListener('pointermove', move);
-      document.addEventListener('pointerup', up);
-    });
-  }
+  nav.querySelectorAll('.nav-resize').forEach(e => e.remove());
   nav.onpointerdown = ev => {
-    if (ev.target.classList.contains('nav-resize')) return;
+    if (previewMode) return;
+    if (ev.target.classList.contains('nf-resize')) return;
     ev.preventDefault();
+    document.body.classList.add('nav-dragging');
     const scale = $('canvas').clientWidth / 660;
     const sx = ev.clientX, sy = ev.clientY;
-    const startLeft = nav.offsetLeft + nav.offsetWidth/2, startTop = nav.offsetTop;
-    let lastDx = 0, lastDy = 0, raf = 0, moved = false;
+    const p = ensureNavPos(n), ox = p.x, oy = p.y;
+    let raf = 0;
     function move(e){
-      lastDx = (e.clientX - sx) / scale; lastDy = (e.clientY - sy) / scale;
-      if (Math.abs(lastDx) + Math.abs(lastDy) > 4) moved = true;
-      if (!moved || raf) return;
+      if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
-        nav.style.transform = `translate(${lastDx}px, ${lastDy}px)`;
-        $('navframe').style.transform = `translate(${lastDx}px, ${lastDy}px)`;
+        p.x = Math.min(95, Math.max(-p.w + 10, ox + (e.clientX - sx) / scale / 660 * 100));
+        p.y = Math.max(0, oy + (e.clientY - sy) / scale);
+        nav.style.left = p.x + '%';
+        nav.style.top = p.y + 'px';
+        syncNavFrame(nav);
       });
     }
     function up(){
-      document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up);
-      nav.style.transform = ''; $('navframe').style.transform = '';
-      if (moved) {
-        n.position = 'custom';
-        n.posXY = { x: Math.min(80, Math.max(20, (startLeft + lastDx) / 660 * 100)), y: Math.min(1020, Math.max(36, startTop + lastDy)) };
-        applyNavStyle(nav, n);
-      }
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', up);
+      document.body.classList.remove('nav-dragging');
+      syncNavFrame(nav);
     }
     document.addEventListener('pointermove', move);
     document.addEventListener('pointerup', up);
@@ -578,9 +572,12 @@ function renderNav(){
   rz.onpointerdown = ev => {
     ev.preventDefault(); ev.stopPropagation();
     const scale = $('canvas').clientWidth / 660;
-    const sx = ev.clientX, startLen = n.length || 92;
+    const sx = ev.clientX, sy = ev.clientY, startW = ensureNavPos(n).w, startIcon = n.iconSize || 21;
     function move(e){
-      n.length = Math.min(100, Math.max(40, startLen + (e.clientX - sx) / scale / 660 * 100 * 2));
+      const pp = ensureNavPos(n);
+      pp.w = Math.min(100, Math.max(30, startW + (e.clientX - sx) / scale / 660 * 100));
+      if (pp.x + pp.w > 100) pp.x = 100 - pp.w;
+      n.iconSize = Math.min(36, Math.max(14, Math.round(startIcon + (e.clientY - sy) / scale / 3)));
       applyNavStyle(nav, n);
       rz.style.left = (nav.offsetLeft + nav.offsetWidth - 8) + 'px';
       rz.style.top = (nav.offsetTop + nav.offsetHeight - 8) + 'px';
@@ -597,6 +594,7 @@ function renderNav(){
 }
 
 function startFreeDrag(ev, i, el){
+  if (previewMode) return;
   if (ev.target.classList.contains('resize')) return;
   ev.preventDefault();
   const scale = $('canvas').clientWidth / 660;
@@ -954,6 +952,13 @@ $('tb-publish').onclick = async () => {
   } catch (e) { status('发布失败：' + e.message); }
 };
 
+let previewMode = false;
+$('mode-toggle').onclick = () => {
+  previewMode = !previewMode;
+  document.body.classList.toggle('preview', previewMode);
+  $('mode-toggle').textContent = previewMode ? '编辑模式' : '预览模式';
+  status(previewMode ? '预览模式：所见即所得，导航栏可点选' : '编辑模式：自由拖动、缩放组件和导航栏');
+};
 render();
 fetch(WORKER + '/api/me', { credentials: 'include' }).then(r => r.json()).then(j => {
   loggedIn = !!j.loggedIn;

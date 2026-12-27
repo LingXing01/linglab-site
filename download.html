@@ -186,30 +186,30 @@ const NAV_ICONS = {
 const ICON_ALIAS = {'⌂':'home','⬇':'download','💬':'chat','⚙':'settings','★':'star','●':'star'};
 function navIcon(name){ return NAV_ICONS[name] || NAV_ICONS[ICON_ALIAS[name]] || NAV_ICONS.star; }
 
+function ensureNavPos(n){
+  if (!n.pos) {
+    // migrate old position/posXY/length into unified block-like pos {x:%, y:px, w:%}
+    const w = Math.min(96, Math.max(40, n.length || 92));
+    let x = (100 - w) / 2, y = 980;
+    if (n.position === 'custom' && n.posXY) { x = Math.min(100 - w, Math.max(0, n.posXY.x - w / 2)); y = n.posXY.y; }
+    if (n.position === 'top') y = 90;
+    if (n.position === 'left') { x = 2; y = 420; }
+    if (n.position === 'right') { x = 100 - w - 2; y = 420; }
+    n.pos = { x: x, y: y, w: w };
+  }
+  return n.pos;
+}
 function applyNavStyle(nav, n){
   const vertical = n.orientation === 'vertical';
+  const p = ensureNavPos(n);
   nav.style.flexDirection = vertical ? 'column' : 'row';
-  const len = n.length || 100;
-  nav.style.width = vertical ? 'auto' : ('min(' + len + '%, calc(100% - 28px))');
-  nav.style.height = vertical ? ('min(' + len + '%, calc(100% - 28px))') : 'auto';
-  nav.style.justifyContent = 'space-around';
-  const pos = n.position || 'bottom';
-  if (pos === 'custom' && n.posXY) {
-    nav.style.left = n.posXY.x + '%'; nav.style.top = n.posXY.y + 'px';
-    nav.style.bottom = nav.style.right = 'auto'; nav.style.transform = 'translateX(-50%)';
-    nav.querySelectorAll('a').forEach(a => {
-      a.style.minWidth = vertical ? '56px' : '0'; a.style.flex = vertical ? 'none' : '1';
-      const ic = a.querySelector('.ic'), tx = a.children[1];
-      if (tx) tx.style.display = n.showLabel === false ? 'none' : '';
-    });
-    return;
-  }
-  nav.style.top = nav.style.bottom = nav.style.left = nav.style.right = 'auto';
+  nav.style.left = p.x + '%';
+  nav.style.top = p.y + 'px';
+  nav.style.bottom = nav.style.right = 'auto';
   nav.style.transform = 'none';
-  if (pos === 'bottom') { nav.style.bottom = '16px'; nav.style.left = '50%'; nav.style.transform = 'translateX(-50%)'; }
-  if (pos === 'top') { nav.style.top = '16px'; nav.style.left = '50%'; nav.style.transform = 'translateX(-50%)'; }
-  if (pos === 'left') { nav.style.left = '14px'; nav.style.top = '50%'; nav.style.transform = 'translateY(-50%)'; }
-  if (pos === 'right') { nav.style.right = '14px'; nav.style.top = '50%'; nav.style.transform = 'translateY(-50%)'; }
+  nav.style.width = vertical ? 'auto' : p.w + '%';
+  nav.style.height = vertical ? ((n.length || 60) + '%') : 'auto';
+  nav.style.justifyContent = 'space-around';
   nav.querySelectorAll('a').forEach(a => {
     a.style.minWidth = vertical ? '56px' : '0';
     a.style.flex = vertical ? 'none' : '1';
