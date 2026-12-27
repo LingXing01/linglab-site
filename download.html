@@ -210,12 +210,15 @@ function applyNavStyle(nav, n){
   nav.style.width = vertical ? 'auto' : p.w + '%';
   nav.style.height = vertical ? ((n.length || 60) + '%') : 'auto';
   nav.style.justifyContent = 'space-around';
+  const k = (n.iconSize || 21) / 21;
+  nav.style.padding = Math.round(9 * k) + 'px ' + Math.round(12 * k) + 'px';
+  nav.style.borderRadius = Math.round(34 * k) + 'px';
   nav.querySelectorAll('a').forEach(a => {
     a.style.minWidth = vertical ? '56px' : '0';
     a.style.flex = vertical ? 'none' : '1';
     const ic = a.querySelector('.ic'), tx = a.children[1];
     if (ic) ic.style.fontSize = (n.iconSize || 21) + 'px';
-    if (tx) tx.style.display = n.showLabel === false ? 'none' : '';
+    if (tx) { tx.style.display = n.showLabel === false ? 'none' : ''; tx.style.fontSize = Math.round(11 * k) + 'px'; }
   });
 }
 

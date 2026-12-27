@@ -133,7 +133,7 @@
   #navframe .nf-resize{position:absolute;right:-20px;bottom:-20px;width:48px;height:48px;border-radius:50%;
     background:var(--primary);color:#fff;font-size:20px;line-height:48px;z-index:20;text-align:center;cursor:nwse-resize;
     touch-action:none;pointer-events:auto;box-shadow:0 6px 16px rgba(52,130,255,.45)}
-  body.nav-dragging .glass-pill, body.nav-dragging [class*="glass-drop"]{display:none !important}
+  body.nav-dragging .glass-pill, body.nav-dragging [class*="glass-drop"], body.nav-dragging .glass-item, body.nav-dragging .glass-track{opacity:0 !important}
   body.preview #navframe, body.preview .blk .handle, body.preview .blk .resize,
   body.preview .bres{display:none !important}
   body.preview .blk{outline:none !important}
@@ -439,7 +439,7 @@ function navIcon(name){ return NAV_ICONS[name] || NAV_ICONS[ICON_ALIAS[name]] ||
 function ensureNavPos(n){
   if (!n.pos) {
     // migrate old position/posXY/length into unified block-like pos {x:%, y:px, w:%}
-    const w = Math.min(96, Math.max(40, n.length || 92));
+    const w = Math.min(88, Math.max(40, n.length || 88));
     let x = (100 - w) / 2, y = 1090;
     if (n.position === 'custom' && n.posXY) { x = Math.min(100 - w, Math.max(0, n.posXY.x - w / 2)); y = n.posXY.y; }
     if (n.position === 'top') y = 90;
@@ -460,12 +460,15 @@ function applyNavStyle(nav, n){
   nav.style.width = vertical ? 'auto' : p.w + '%';
   nav.style.height = vertical ? ((n.length || 60) + '%') : 'auto';
   nav.style.justifyContent = 'space-around';
+  const k = (n.iconSize || 21) / 21;
+  nav.style.padding = Math.round(9 * k) + 'px ' + Math.round(12 * k) + 'px';
+  nav.style.borderRadius = Math.round(34 * k) + 'px';
   nav.querySelectorAll('a').forEach(a => {
     a.style.minWidth = vertical ? '56px' : '0';
     a.style.flex = vertical ? 'none' : '1';
     const ic = a.querySelector('.ic'), tx = a.children[1];
     if (ic) ic.style.fontSize = (n.iconSize || 21) + 'px';
-    if (tx) tx.style.display = n.showLabel === false ? 'none' : '';
+    if (tx) { tx.style.display = n.showLabel === false ? 'none' : ''; tx.style.fontSize = Math.round(11 * k) + 'px'; }
   });
 }
 
@@ -491,7 +494,7 @@ function positionGrip(nav, n){
       const pp = ensureNavPos(n);
       pp.w = Math.min(100, Math.max(30, startW + (e.clientX - sx) / scale / 660 * 100));
       if (pp.x + pp.w > 100) pp.x = 100 - pp.w;
-      n.iconSize = Math.min(36, Math.max(14, Math.round(startIcon + (e.clientY - sy) / scale / 3)));
+      n.iconSize = Math.min(48, Math.max(12, Math.round(startIcon + (e.clientY - sy) / scale / 3)));
       applyNavStyle(nav, n);
       syncNavFrame(nav);
     }
@@ -577,7 +580,7 @@ function renderNav(){
       const pp = ensureNavPos(n);
       pp.w = Math.min(100, Math.max(30, startW + (e.clientX - sx) / scale / 660 * 100));
       if (pp.x + pp.w > 100) pp.x = 100 - pp.w;
-      n.iconSize = Math.min(36, Math.max(14, Math.round(startIcon + (e.clientY - sy) / scale / 3)));
+      n.iconSize = Math.min(48, Math.max(12, Math.round(startIcon + (e.clientY - sy) / scale / 3)));
       applyNavStyle(nav, n);
       rz.style.left = (nav.offsetLeft + nav.offsetWidth - 8) + 'px';
       rz.style.top = (nav.offsetTop + nav.offsetHeight - 8) + 'px';
