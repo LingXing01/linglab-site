@@ -111,6 +111,9 @@
   #bottomnav a{flex-direction:column !important;align-items:center !important;justify-content:center;gap:1px;padding:7px 10px}
   #bottomnav a .ic{display:block;line-height:1.15}
   #bottomnav a span:last-child{font-size:11px;line-height:1.2}
+  #bottomnav a{text-align:center}
+  #bottomnav a .ic{display:flex;align-items:center;justify-content:center;margin:0 auto}
+  #bottomnav a .ic svg{display:block}
 </style>
 </head>
 <body data-glass-source="#bg">
@@ -388,6 +391,22 @@ function attachLiquidNav(nav, onSelect){
 }
 
 
+
+const NAV_ICONS = {
+  home:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 3l9 8h-3v9a1 1 0 0 1-1 1h-4v-6h-2v6H7a1 1 0 0 1-1-1v-9H3z"/></svg>',
+  download:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M11 3h2v10.2l3.6-3.6L18 11l-6 6-6-6 1.4-1.4L11 13.2zM5 19h14v2H5z"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 1-2z"/></svg>',
+  settings:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.7 7.7 0 0 0-1.7-1L14.9 3h-4l-.4 2.6a7.7 7.7 0 0 0-1.7 1l-2.4-1-2 3.4L6.4 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.7 7.7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.7 7.7 0 0 0 1.7-1l2.4 1 2-3.4zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>',
+  star:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>',
+  folder:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M3 5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  user:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0 2c4.4 0 8 2.2 8 5v3H4v-3c0-2.8 3.6-5 8-5z"/></svg>',
+  link:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M10.6 13.4a4 4 0 0 0 5.7 0l3-3a4 4 0 1 0-5.7-5.7l-1.5 1.5 1.4 1.4 1.5-1.5a2 2 0 1 1 2.9 2.9l-3 3a2 2 0 0 1-2.9 0zm2.8-2.8a4 4 0 0 0-5.7 0l-3 3a4 4 0 1 0 5.7 5.7l1.5-1.5-1.4-1.4-1.5 1.5a2 2 0 1 1-2.9-2.9l3-3a2 2 0 0 1 2.9 0z"/></svg>',
+  play:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>',
+  info:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1 8h2v7h-2zm0-4h2v2h-2z"/></svg>'
+};
+const ICON_ALIAS = {'⌂':'home','⬇':'download','💬':'chat','⚙':'settings','★':'star','●':'star'};
+function navIcon(name){ return NAV_ICONS[name] || NAV_ICONS[ICON_ALIAS[name]] || NAV_ICONS.star; }
+
 function applyNavStyle(nav, n){
   const vertical = n.orientation === 'vertical';
   nav.style.flexDirection = vertical ? 'column' : 'row';
@@ -422,7 +441,7 @@ function renderNav(){
     a.href = 'javascript:void(0)';
     if (idx === (n.active || 0)) a.className = 'active on';
     a.innerHTML = '<span class="ic"></span><span></span>';
-    a.children[0].textContent = it.icon || '●';
+    a.children[0].innerHTML = navIcon(it.icon);
     a.children[1].textContent = it.label || '';
     a.onclick = e => e.preventDefault();
     nav.appendChild(a);
@@ -698,10 +717,10 @@ $('tb-bg').onclick = () => {
 /* 底部导航栏编辑 */
 $('tb-nav').onclick = () => {
   if (!data.nav) data.nav = { enabled: true, active: 0, items: [
-    {icon:'⌂',label:'首页',url:'http://linglab.dpdns.org/'},
-    {icon:'⬇',label:'下载',url:'http://linglab.dpdns.org/download.html'},
-    {icon:'💬',label:'QQ群',url:''},
-    {icon:'⚙',label:'管理',url:'http://linglab.dpdns.org/admin.html'} ] };
+    {icon:'home',label:'首页',url:'http://linglab.dpdns.org/'},
+    {icon:'download',label:'下载',url:'http://linglab.dpdns.org/download.html'},
+    {icon:'chat',label:'QQ群',url:''},
+    {icon:'settings',label:'管理',url:'http://linglab.dpdns.org/admin.html'} ] };
   const n = data.nav;
   openSheet(`<h3>底部导航栏</h3>
     <label class="widechk" style="font-size:15px"><input type="checkbox" id="nav-on" ${n.enabled?'checked':''}> 显示导航栏（液态玻璃）</label>
@@ -723,7 +742,7 @@ $('tb-nav').onclick = () => {
     </div>
     <div id="nav-items">${n.items.map(it => `
       <div class="btnedit"><div class="linkrow" style="grid-template-columns:64px 1fr 2fr">
-        <input class="n-icon" value="${(it.icon||'').replace(/"/g,'&quot;')}" placeholder="图标">
+        <select class="n-icon">${Object.keys(NAV_ICONS).map(k=>`<option value="${k}" ${(ICON_ALIAS[it.icon]||it.icon)===k?'selected':''}>${{home:'首页',download:'下载',chat:'聊天',settings:'设置',star:'星标',folder:'文件夹',user:'用户',link:'链接',play:'播放',info:'信息'}[k]}</option>`).join('')}</select>
         <input class="n-label" value="${(it.label||'').replace(/"/g,'&quot;')}" placeholder="文字">
         <input class="n-url" value="${(it.url||'').replace(/"/g,'&quot;')}" placeholder="https:// 跳转链接">
       </div><div class="btnstyle"><button class="pill danger n-del" type="button">删除这一项</button></div></div>`).join('')}
@@ -751,7 +770,7 @@ $('tb-nav').onclick = () => {
   $('sheet-body').addEventListener('click', e => {
     if (e.target.classList.contains('n-del')) { e.target.closest('.btnedit').remove(); syncNav(); }
   });
-  $('nav-add').onclick = () => { syncNav(); n.items.push({icon:'★',label:'新项',url:''}); $('tb-nav').onclick(); };
+  $('nav-add').onclick = () => { syncNav(); n.items.push({icon:'star',label:'新项',url:''}); $('tb-nav').onclick(); };
   $('nav-done').onclick = () => { syncNav(); closeSheet(); };
 };
 
