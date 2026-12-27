@@ -94,6 +94,27 @@
   .btnsize{display:grid;grid-template-columns:36px 1fr 36px 1fr;align-items:center;gap:8px;margin-top:12px}
   .btnsize label{margin:0}
   .btnsize input[type=range]{padding:0;accent-color:var(--primary)}
+
+  /* 液态玻璃底栏 (SukiSU Nova / Miuix glass) */
+  #bottomnav{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;
+    display:flex;gap:4px;padding:7px;border-radius:999px;max-width:calc(100vw - 28px);
+    background:linear-gradient(180deg,rgba(255,255,255,.48),rgba(255,255,255,.22) 55%,rgba(255,255,255,.30));
+    backdrop-filter:blur(26px) saturate(2.1) brightness(1.08);
+    -webkit-backdrop-filter:blur(26px) saturate(2.1) brightness(1.08);
+    border:1px solid rgba(255,255,255,.65);
+    box-shadow:0 22px 50px rgba(40,50,90,.26),
+      inset 0 1.5px 0 rgba(255,255,255,.95),
+      inset 0 -1px 0 rgba(255,255,255,.35),
+      inset 1.5px 0 0 rgba(255,255,255,.45),
+      inset -1.5px 0 0 rgba(255,255,255,.45)}
+  #bottomnav a{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px;padding:8px 14px;border-radius:999px;
+    color:#3f465c;text-decoration:none;font-size:11px;font-weight:650;transition:all .3s cubic-bezier(.32,.72,.24,1)}
+  #bottomnav a .ic{font-size:21px;line-height:1.15;filter:drop-shadow(0 1px 1px rgba(255,255,255,.7))}
+  #bottomnav a.on{color:#1f6bff;
+    background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.35));
+    box-shadow:inset 0 1.5px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(120,160,255,.35),
+      0 8px 20px rgba(52,130,255,.22)}
+  #bottomnav a:active{transform:scale(.92)}
 </style>
 </head>
 <body>
@@ -112,11 +133,13 @@
       <div id="blocks"></div>
     </div>
   </div>
+  <nav id="bottomnav" style="display:none"></nav>
 </div>
 
 <div id="toolbar">
   <button id="tb-add">＋ 组件</button>
   <button id="tb-bg">底图</button>
+  <button id="tb-nav">导航</button>
   <button class="pub" id="tb-publish">发布</button>
 </div>
 
@@ -312,7 +335,25 @@ function render(){
     resize.addEventListener('pointerdown', ev => startResize(ev, i, el));
     box.appendChild(el);
   });
+  renderNav();
   requestAnimationFrame(fitCanvas);
+}
+function renderNav(){
+  const nav = $('bottomnav');
+  const n = data.nav;
+  if (!n || !n.enabled || !(n.items || []).length) { nav.style.display = 'none'; return; }
+  nav.style.display = 'flex';
+  nav.innerHTML = '';
+  n.items.forEach((it, idx) => {
+    const a = document.createElement('a');
+    a.href = 'javascript:void(0)';
+    if (idx === (n.active || 0)) a.className = 'on';
+    a.innerHTML = '<span class="ic"></span><span></span>';
+    a.children[0].textContent = it.icon || '●';
+    a.children[1].textContent = it.label || '';
+    a.onclick = e => { e.preventDefault(); n.active = idx; renderNav(); };
+    nav.appendChild(a);
+  });
 }
 
 function startFreeDrag(ev, i, el){
@@ -575,6 +616,44 @@ $('tb-bg').onclick = () => {
     if (url) { data.background = { preset: cur, image: url }; render(); $('tb-bg').onclick(); }
   };
   $('bg-done').onclick = closeSheet;
+};
+
+/* 底部导航栏编辑 */
+$('tb-nav').onclick = () => {
+  if (!data.nav) data.nav = { enabled: true, active: 0, items: [
+    {icon:'⌂',label:'首页',url:'http://linglab.dpdns.org/'},
+    {icon:'⬇',label:'下载',url:'http://linglab.dpdns.org/download.html'},
+    {icon:'💬',label:'QQ群',url:''},
+    {icon:'⚙',label:'管理',url:'http://linglab.dpdns.org/admin.html'} ] };
+  const n = data.nav;
+  openSheet(`<h3>底部导航栏</h3>
+    <label class="widechk" style="font-size:15px"><input type="checkbox" id="nav-on" ${n.enabled?'checked':''}> 显示底栏（悬浮胶囊样式）</label>
+    <div id="nav-items">${n.items.map(it => `
+      <div class="btnedit"><div class="linkrow" style="grid-template-columns:64px 1fr 2fr">
+        <input class="n-icon" value="${(it.icon||'').replace(/"/g,'&quot;')}" placeholder="图标">
+        <input class="n-label" value="${(it.label||'').replace(/"/g,'&quot;')}" placeholder="文字">
+        <input class="n-url" value="${(it.url||'').replace(/"/g,'&quot;')}" placeholder="https:// 跳转链接">
+      </div><div class="btnstyle"><button class="pill danger n-del" type="button">删除这一项</button></div></div>`).join('')}
+    </div>
+    <div class="sheetbtns">
+      <button class="pill" id="nav-add">＋ 添加一项</button>
+      <button class="pill primary" id="nav-done">完成</button>
+    </div>`);
+  const syncNav = () => {
+    n.enabled = $('nav-on').checked;
+    n.items = [...document.querySelectorAll('#nav-items .btnedit')].map(r => ({
+      icon: r.querySelector('.n-icon').value.trim() || '●',
+      label: r.querySelector('.n-label').value.trim(),
+      url: r.querySelector('.n-url').value.trim()
+    }));
+    renderNav();
+  };
+  $('sheet-body').addEventListener('input', syncNav);
+  $('sheet-body').addEventListener('click', e => {
+    if (e.target.classList.contains('n-del')) { e.target.closest('.btnedit').remove(); syncNav(); }
+  });
+  $('nav-add').onclick = () => { syncNav(); n.items.push({icon:'★',label:'新项',url:''}); $('tb-nav').onclick(); };
+  $('nav-done').onclick = () => { syncNav(); closeSheet(); };
 };
 
 /* 标题直接改 */
