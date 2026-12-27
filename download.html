@@ -162,6 +162,30 @@ function attachLiquidNav(nav, onSelect){
   return { place: i => { cur = i; place(i); } };
 }
 
+
+function applyNavStyle(nav, n){
+  const vertical = n.orientation === 'vertical';
+  nav.style.flexDirection = vertical ? 'column' : 'row';
+  const len = n.length || 100;
+  nav.style.width = vertical ? 'auto' : ('min(' + len + '%, calc(100% - 28px))');
+  nav.style.height = vertical ? ('min(' + len + '%, calc(100% - 28px))') : 'auto';
+  nav.style.justifyContent = 'space-around';
+  const pos = n.position || 'bottom';
+  nav.style.top = nav.style.bottom = nav.style.left = nav.style.right = 'auto';
+  nav.style.transform = 'none';
+  if (pos === 'bottom') { nav.style.bottom = '16px'; nav.style.left = '50%'; nav.style.transform = 'translateX(-50%)'; }
+  if (pos === 'top') { nav.style.top = '16px'; nav.style.left = '50%'; nav.style.transform = 'translateX(-50%)'; }
+  if (pos === 'left') { nav.style.left = '14px'; nav.style.top = '50%'; nav.style.transform = 'translateY(-50%)'; }
+  if (pos === 'right') { nav.style.right = '14px'; nav.style.top = '50%'; nav.style.transform = 'translateY(-50%)'; }
+  nav.querySelectorAll('a').forEach(a => {
+    a.style.minWidth = vertical ? '56px' : '0';
+    a.style.flex = vertical ? 'none' : '1';
+    const ic = a.querySelector('.ic'), tx = a.children[1];
+    if (ic) ic.style.fontSize = (n.iconSize || 21) + 'px';
+    if (tx) tx.style.display = n.showLabel === false ? 'none' : '';
+  });
+}
+
 fetch('data.json?t=' + Date.now()).then(r => r.json()).then(d => {
   if (d.nav && d.nav.enabled && (d.nav.items || []).length) {
     const nav = document.getElementById('bottomnav');
@@ -177,6 +201,7 @@ fetch('data.json?t=' + Date.now()).then(r => r.json()).then(d => {
       nav.appendChild(a);
     });
     document.body.style.paddingBottom = '120px';
+    applyNavStyle(nav, d.nav);
     nav.setAttribute('data-glass', 'tabs');
     if (window.LiquidGlass) LiquidGlass.auto();
   }

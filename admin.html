@@ -383,6 +383,30 @@ function attachLiquidNav(nav, onSelect){
   return { place: i => { cur = i; place(i); } };
 }
 
+
+function applyNavStyle(nav, n){
+  const vertical = n.orientation === 'vertical';
+  nav.style.flexDirection = vertical ? 'column' : 'row';
+  const len = n.length || 100;
+  nav.style.width = vertical ? 'auto' : ('min(' + len + '%, calc(100% - 28px))');
+  nav.style.height = vertical ? ('min(' + len + '%, calc(100% - 28px))') : 'auto';
+  nav.style.justifyContent = 'space-around';
+  const pos = n.position || 'bottom';
+  nav.style.top = nav.style.bottom = nav.style.left = nav.style.right = 'auto';
+  nav.style.transform = 'none';
+  if (pos === 'bottom') { nav.style.bottom = '16px'; nav.style.left = '50%'; nav.style.transform = 'translateX(-50%)'; }
+  if (pos === 'top') { nav.style.top = '16px'; nav.style.left = '50%'; nav.style.transform = 'translateX(-50%)'; }
+  if (pos === 'left') { nav.style.left = '14px'; nav.style.top = '50%'; nav.style.transform = 'translateY(-50%)'; }
+  if (pos === 'right') { nav.style.right = '14px'; nav.style.top = '50%'; nav.style.transform = 'translateY(-50%)'; }
+  nav.querySelectorAll('a').forEach(a => {
+    a.style.minWidth = vertical ? '56px' : '0';
+    a.style.flex = vertical ? 'none' : '1';
+    const ic = a.querySelector('.ic'), tx = a.children[1];
+    if (ic) ic.style.fontSize = (n.iconSize || 21) + 'px';
+    if (tx) tx.style.display = n.showLabel === false ? 'none' : '';
+  });
+}
+
 function renderNav(){
   const nav = $('bottomnav');
   const n = data.nav;
@@ -399,6 +423,7 @@ function renderNav(){
     a.onclick = e => e.preventDefault();
     nav.appendChild(a);
   });
+  applyNavStyle(nav, n);
   nav.setAttribute('data-glass', 'tabs');
   if (window.LiquidGlass) LiquidGlass.auto();
   nav.querySelectorAll('a').forEach((a, idx) => a.addEventListener('click', e => { e.preventDefault(); n.active = idx; }));
@@ -675,7 +700,23 @@ $('tb-nav').onclick = () => {
     {icon:'⚙',label:'管理',url:'http://linglab.dpdns.org/admin.html'} ] };
   const n = data.nav;
   openSheet(`<h3>底部导航栏</h3>
-    <label class="widechk" style="font-size:15px"><input type="checkbox" id="nav-on" ${n.enabled?'checked':''}> 显示底栏（悬浮胶囊样式）</label>
+    <label class="widechk" style="font-size:15px"><input type="checkbox" id="nav-on" ${n.enabled?'checked':''}> 显示导航栏（液态玻璃）</label>
+    <div class="btnedit">
+      <div class="linkrow" style="grid-template-columns:1fr 1fr">
+        <select id="nav-orient"><option value="horizontal" ${n.orientation!=='vertical'?'selected':''}>横向</option><option value="vertical" ${n.orientation==='vertical'?'selected':''}>竖向</option></select>
+        <select id="nav-pos">
+          <option value="bottom" ${!n.position||n.position==='bottom'?'selected':''}>底部</option>
+          <option value="top" ${n.position==='top'?'selected':''}>顶部</option>
+          <option value="left" ${n.position==='left'?'selected':''}>左侧</option>
+          <option value="right" ${n.position==='right'?'selected':''}>右侧</option>
+        </select>
+      </div>
+      <div class="btnsize">
+        <label>长度</label><input type="range" id="nav-len" min="40" max="100" value="${n.length||100}">
+        <label>图标</label><input type="range" id="nav-icsize" min="16" max="32" value="${n.iconSize||21}">
+      </div>
+      <label class="widechk" style="margin-top:12px"><input type="checkbox" id="nav-label" ${n.showLabel===false?'':'checked'}> 显示文字</label>
+    </div>
     <div id="nav-items">${n.items.map(it => `
       <div class="btnedit"><div class="linkrow" style="grid-template-columns:64px 1fr 2fr">
         <input class="n-icon" value="${(it.icon||'').replace(/"/g,'&quot;')}" placeholder="图标">
@@ -689,6 +730,11 @@ $('tb-nav').onclick = () => {
     </div>`);
   const syncNav = () => {
     n.enabled = $('nav-on').checked;
+    n.orientation = $('nav-orient').value;
+    n.position = $('nav-pos').value;
+    n.length = +$('nav-len').value;
+    n.iconSize = +$('nav-icsize').value;
+    n.showLabel = $('nav-label').checked;
     n.items = [...document.querySelectorAll('#nav-items .btnedit')].map(r => ({
       icon: r.querySelector('.n-icon').value.trim() || '●',
       label: r.querySelector('.n-label').value.trim(),
@@ -697,6 +743,7 @@ $('tb-nav').onclick = () => {
     renderNav();
   };
   $('sheet-body').addEventListener('input', syncNav);
+  $('sheet-body').addEventListener('change', syncNav);
   $('sheet-body').addEventListener('click', e => {
     if (e.target.classList.contains('n-del')) { e.target.closest('.btnedit').remove(); syncNav(); }
   });
