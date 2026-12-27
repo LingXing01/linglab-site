@@ -125,7 +125,7 @@
   #bottomnav{touch-action:none;user-select:none;-webkit-user-select:none}
 </style>
 </head>
-<body>
+<body data-glass-source="#bg">
 <svg width="0" height="0" style="position:absolute"><defs>
 <filter id="liquid-glass" x="-20%" y="-20%" width="140%" height="140%">
   <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="noise"/>
@@ -408,14 +408,16 @@ function renderNav(){
   n.items.forEach((it, idx) => {
     const a = document.createElement('a');
     a.href = 'javascript:void(0)';
-    if (idx === (n.active || 0)) a.className = 'on';
+    if (idx === (n.active || 0)) a.className = 'active on';
     a.innerHTML = '<span class="ic"></span><span></span>';
     a.children[0].textContent = it.icon || '●';
     a.children[1].textContent = it.label || '';
     a.onclick = e => e.preventDefault();
     nav.appendChild(a);
   });
-  attachLiquidNav(nav, idx => { n.active = idx; });
+  nav.setAttribute('data-glass', 'tabs');
+  if (window.LiquidGlass) LiquidGlass.auto();
+  nav.querySelectorAll('a').forEach((a, idx) => a.addEventListener('click', e => { e.preventDefault(); n.active = idx; }));
 }
 
 function startFreeDrag(ev, i, el){
@@ -768,5 +770,6 @@ fetch(WORKER + '/api/me', { credentials: 'include' }).then(r => r.json()).then(j
   }
 }).catch(() => status('连不上登录服务器，检查网络后刷新'));
 </script>
+<script src="liquid-glass.min.js"></script>
 </body>
 </html>
