@@ -5,32 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LingLab</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#eef2ff;min-height:100vh;padding:44px 18px 36px;
-    background:radial-gradient(900px 520px at 85% -10%,rgba(56,189,248,.35),transparent 60%),
-               radial-gradient(800px 520px at 0% 0%,rgba(167,139,250,.30),transparent 55%),
-               linear-gradient(180deg,#111831,#0a0f22 55%,#070b18)}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,"PingFang SC","OPPO Sans","Microsoft YaHei",sans-serif;color:#1a1d26;min-height:100vh;padding:46px 18px 36px;
+    background:radial-gradient(700px 420px at 90% -6%,rgba(125,211,252,.55),transparent 60%),
+               radial-gradient(640px 420px at -10% 6%,rgba(196,181,253,.45),transparent 55%),
+               linear-gradient(180deg,#eef3fb,#f6f8fc 45%,#eef1f7)}
   main{max-width:660px;margin:0 auto}
-  h1{font-size:clamp(30px,7vw,42px);font-weight:800;text-align:center;letter-spacing:.02em;
-     background:linear-gradient(90deg,#7dd3fc,#a5b4fc,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .notice{margin:18px auto 4px;max-width:560px;text-align:center;color:#fde68a;background:rgba(251,191,36,.10);
-    border:1px solid rgba(251,191,36,.28);border-radius:14px;padding:12px 16px;line-height:1.8;white-space:pre-wrap;font-size:14px}
-  .heading{font-size:20px;font-weight:700;margin:30px 2px 12px}
-  .text{line-height:1.95;color:#c7d2f2;white-space:pre-wrap;margin:14px 2px;font-size:15px}
-  .card{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));
-    border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:22px;margin-top:18px;
-    box-shadow:0 18px 40px rgba(0,0,0,.35);backdrop-filter:blur(8px)}
-  .card h2{font-size:20px;font-weight:750}
-  .card .desc{white-space:pre-wrap;line-height:1.85;color:#aebadd;margin-top:9px;font-size:14px}
+  h1{font-size:clamp(30px,7vw,40px);font-weight:800;text-align:center;letter-spacing:.01em;color:#141824}
+  .notice{margin:18px auto 4px;max-width:560px;text-align:center;color:#92600a;background:rgba(251,191,36,.16);
+    border:1px solid rgba(251,191,36,.35);border-radius:20px;padding:13px 18px;line-height:1.8;white-space:pre-wrap;font-size:14px;backdrop-filter:blur(10px)}
+  .heading{font-size:20px;font-weight:750;margin:30px 4px 12px;color:#141824}
+  .text{line-height:1.95;color:#4b5265;white-space:pre-wrap;margin:14px 4px;font-size:15px}
+  .card{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.85);border-radius:28px;padding:24px;margin-top:18px;
+    box-shadow:0 16px 38px rgba(80,100,160,.14);backdrop-filter:blur(16px) saturate(1.4)}
+  .card h2{font-size:20px;font-weight:750;color:#141824}
+  .card .desc{white-space:pre-wrap;line-height:1.85;color:#5b6378;margin-top:9px;font-size:14px}
   .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
   .btns.center{justify-content:center}
-  .btns a{padding:12px 20px;border-radius:999px;color:#fff;text-decoration:none;font-weight:650;font-size:14px;
-    background:linear-gradient(90deg,#0ea5e9,#6366f1);box-shadow:0 8px 22px rgba(56,189,248,.35);
-    transition:transform .15s ease,box-shadow .15s ease}
-  .btns a:active{transform:scale(.97)}
-  img.block{width:100%;border-radius:20px;margin-top:18px;display:block;box-shadow:0 18px 40px rgba(0,0,0,.35)}
-  hr{border:0;border-top:1px solid rgba(255,255,255,.12);margin:30px 0}
-  footer{margin-top:44px;text-align:center;color:#7c8db5;font-size:13px;letter-spacing:.06em}
+  .btns a{padding:13px 22px;border-radius:999px;color:#fff;text-decoration:none;font-weight:650;font-size:14px;
+    background:linear-gradient(135deg,#2f7bff,#00b578);box-shadow:0 10px 24px rgba(47,123,255,.30);
+    transition:transform .15s ease}
+  .btns a:active{transform:scale(.96)}
+  img.block{width:100%;border-radius:28px;margin-top:18px;display:block;box-shadow:0 16px 38px rgba(80,100,160,.16)}
+  hr{border:0;border-top:1px solid rgba(20,24,36,.08);margin:30px 0}
+  footer{margin-top:44px;text-align:center;color:#98a0b5;font-size:13px;letter-spacing:.06em}
 </style>
 </head>
 <body>
